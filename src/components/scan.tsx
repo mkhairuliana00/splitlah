@@ -221,57 +221,6 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
         {isScanning ? `Scanning... ${scanProgress}%` : "Run OCR Scan"}
       </button>
 
-      {onStartManual ? (
-        <button
-          type="button"
-          onClick={onStartManual}
-          className="text-sm text-gray-500 underline hover:text-gray-800"
-        >
-          Start without receipt →
-        </button>
-      ) : null}
-
-      <div className="rounded-md border border-slate-100 bg-slate-50 p-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          No receipt? Try a sample
-        </p>
-        <div className="mt-2 flex flex-wrap gap-3">
-          {SAMPLE_RECEIPTS.map((sample) => (
-            <div
-              key={sample.src}
-              className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sample.src}
-                alt={sample.name}
-                className="h-14 w-14 rounded-md object-cover"
-              />
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-medium text-slate-800">{sample.name}</span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => loadSample(sample.src, sample.filename)}
-                    disabled={isScanning}
-                    className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
-                  >
-                    Use
-                  </button>
-                  <a
-                    href={sample.src}
-                    download={sample.filename}
-                    className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    Download
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {status ? <p className="text-sm text-amber-700">{status}</p> : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </section>
