@@ -3,13 +3,12 @@
  * Format depends on the active receipt view mode.
  */
 
-import { CURRENCY } from "@/lib/constants";
 import type {
   OriginalReceiptRow,
   PerPersonEntry,
   ReceiptViewMode,
 } from "@/lib/types";
-import { toPriceNumber } from "@/lib/utils";
+import { formatCurrency, toPriceNumber } from "@/lib/utils";
 import type { ReceiptSummary } from "@/lib/receipt-parser";
 
 /** Inputs needed to build the share text. */
@@ -59,33 +58,33 @@ export function generateShareText(input: ShareTextInput): string {
       if (entry.items.length === 0) continue;
       lines.push(`👤 ${entry.person.name}`);
       for (const item of entry.items) {
-        lines.push(`${item.name} ${CURRENCY} ${toPriceNumber(item.price).toFixed(2)}`);
+        lines.push(`${item.name} ${formatCurrency(toPriceNumber(item.price))}`);
       }
-      lines.push(`Subtotal: ${CURRENCY} ${entry.subtotal.toFixed(2)}`);
+      lines.push(`Subtotal: ${formatCurrency(entry.subtotal)}`);
       for (const charge of entry.extraChargeBreakdown) {
-        lines.push(`${charge.label}: ${CURRENCY} ${charge.amount.toFixed(2)}`);
+        lines.push(`${charge.label}: ${formatCurrency(charge.amount)}`);
       }
-      lines.push(`Total: ${CURRENCY} ${entry.total.toFixed(2)}`);
+      lines.push(`Total: ${formatCurrency(entry.total)}`);
       lines.push("");
     }
   } else if (receiptViewMode === "consolidated") {
     // Consolidated compact format.
     for (const entry of perPersonSummary) {
-      lines.push(`${entry.person.name}: ${CURRENCY} ${entry.total.toFixed(2)}`);
+      lines.push(`${entry.person.name}: ${formatCurrency(entry.total)}`);
     }
     const grandTotal = perPersonSummary.reduce((sum, entry) => sum + entry.total, 0);
     lines.push("─────────────");
-    lines.push(`Total: ${CURRENCY} ${grandTotal.toFixed(2)}`);
+    lines.push(`Total: ${formatCurrency(grandTotal)}`);
   } else if (receiptViewMode === "original") {
     // Original receipt verification format.
     for (const row of originalReceiptRows) {
-      lines.push(`${row.name} ${CURRENCY} ${row.originalPrice.toFixed(2)}`);
+      lines.push(`${row.name} ${formatCurrency(row.originalPrice)}`);
       lines.push(row.statusText);
       lines.push("");
     }
-    lines.push(`Subtotal: ${CURRENCY} ${originalSubtotal.toFixed(2)}`);
-    lines.push(`Extra Charges: ${CURRENCY} ${extraChargesTotal.toFixed(2)}`);
-    lines.push(`Total: ${CURRENCY} ${originalTotal.toFixed(2)}`);
+    lines.push(`Subtotal: ${formatCurrency(originalSubtotal)}`);
+    lines.push(`Extra Charges: ${formatCurrency(extraChargesTotal)}`);
+    lines.push(`Total: ${formatCurrency(originalTotal)}`);
   }
 
   return lines.join("\n").trim();

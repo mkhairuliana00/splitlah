@@ -3,12 +3,12 @@
  *
  * Handles receipt image upload, OCR mode selection, and orchestrates both
  * cloud (Google Vision) and local (Tesseract.js) OCR engines with automatic
- * fallback between them.
+ * fallback between them. Selecting a file auto-starts OCR.
  */
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { OCRWord } from "@/lib/receipt-parser";
 
@@ -26,6 +26,8 @@ type ScanProps = {
   onStartManual?: () => void;
   /** Automatically load the first built-in sample receipt on mount. */
   autoLoadSample?: boolean;
+  /** Optional cancel back to empty stage. */
+  onCancel?: () => void;
 };
 
 /** Built-in sample receipts available for quick testing. */
@@ -37,49 +39,40 @@ const SAMPLE_RECEIPTS = [
   },
 ];
 
-export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: ScanProps) {
-  /** Currently selected image file. */
+export default function Scan({
+  onScanComplete,
+  onStartManual,
+  autoLoadSample,
+  onCancel,
+}: ScanProps) {
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
-  /** Whether an OCR scan is currently running. */
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
-  /** Progress percentage (0-100) for local Tesseract OCR. */
   const [scanProgress, setScanProgress] = useState(0);
-  /** Error message to display to the user. */
   const [error, setError] = useState("");
-  /** Preferred OCR engine: cloud = Google Vision, local = Tesseract.js. */
   const [ocrMode, setOcrMode] = useState<"cloud" | "local">("cloud");
-  /** Status text for fallback notifications. */
   const [status, setStatus] = useState("");
+  const autoStartedKey = useRef<string | null>(null);
 
-  /**
-   * Starts the OCR scan using the preferred engine.
-   * If the preferred engine fails, automatically falls back to the other engine.
-   */
-  async function handleScan() {
-    if (!uploadedImage) {
-      setError("Please upload a receipt image first.");
-      return;
-    }
-
+  async function handleScan(file: File) {
     setError("");
     setIsScanning(true);
     setScanProgress(0);
     setStatus("");
 
     try {
-      // Run the preferred OCR engine first.
       const preferredEngine = ocrMode === "cloud" ? "google_vision" : "tesseract";
       const fallbackEngine = ocrMode === "cloud" ? "tesseract" : "google_vision";
 
       const runPreferred = () =>
         ocrMode === "cloud"
-          ? runCloudOcr(uploadedImage)
-          : runLocalOcr(uploadedImage, (progress) => setScanProgress(progress));
+          ? runCloudOcr(file)
+          : runLocalOcr(file, (progress) => setScanProgress(progress));
 
       const runFallback = () =>
         ocrMode === "cloud"
-          ? runLocalOcr(uploadedImage, (progress) => setScanProgress(progress))
-          : runCloudOcr(uploadedImage);
+          ? runLocalOcr(file, (progress) => setScanProgress(progress))
+          : runCloudOcr(file);
 
       const preferredStart = performance.now();
       try {
@@ -103,7 +96,6 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
           errorCode: preferredMessage.slice(0, 80),
         });
 
-        // Preferred OCR failed — attempt fallback and notify user.
         const fallbackStart = performance.now();
         try {
           const fallbackResult = await runFallback();
@@ -113,7 +105,9 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
             fallback: true,
             latencyMs: Math.round(performance.now() - fallbackStart),
           });
-          setStatus(`Fell back to ${ocrMode === "cloud" ? "local" : "cloud"} OCR: ${preferredMessage}`);
+          setStatus(
+            `Fell back to ${ocrMode === "cloud" ? "local" : "cloud"} OCR: ${preferredMessage}`,
+          );
           onScanComplete(fallbackResult);
         } catch (fallbackError) {
           logClientOcr({
@@ -122,7 +116,10 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
             fallback: true,
             latencyMs: Math.round(performance.now() - fallbackStart),
             errorClass: fallbackError instanceof Error ? fallbackError.name : "Error",
-            errorCode: fallbackError instanceof Error ? fallbackError.message.slice(0, 80) : "Fallback OCR failed.",
+            errorCode:
+              fallbackError instanceof Error
+                ? fallbackError.message.slice(0, 80)
+                : "Fallback OCR failed.",
           });
           throw fallbackError;
         }
@@ -134,10 +131,15 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
     }
   }
 
-  /**
-   * Fetches a sample receipt image from the public directory and converts
-   * it into a File object ready for OCR.
-   */
+  function selectFile(file: File | null) {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setUploadedImage(file);
+    setPreviewUrl(file ? URL.createObjectURL(file) : null);
+    autoStartedKey.current = null;
+  }
+
   async function loadSample(sampleSrc: string, filename: string) {
     setError("");
     try {
@@ -145,85 +147,150 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
       if (!response.ok) throw new Error("Failed to load sample receipt.");
       const blob = await response.blob();
       const file = new File([blob], filename, { type: blob.type || "image/jpeg" });
-      setUploadedImage(file);
+      selectFile(file);
     } catch {
       setError("Failed to load sample receipt.");
     }
   }
 
   useEffect(() => {
-    if (autoLoadSample && SAMPLE_RECEIPTS.length > 0) {
-      loadSample(SAMPLE_RECEIPTS[0].src, SAMPLE_RECEIPTS[0].filename);
-    }
+    if (!autoLoadSample || SAMPLE_RECEIPTS.length === 0) return;
+    const timer = window.setTimeout(() => {
+      void loadSample(SAMPLE_RECEIPTS[0].src, SAMPLE_RECEIPTS[0].filename);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [autoLoadSample]);
 
-  return (
-    <section className="space-y-4 rounded-xl border border-slate-200 p-4">
-      <h2 className="text-lg font-semibold text-slate-900">1) Scan Receipt</h2>
+  useEffect(() => {
+    if (!uploadedImage || isScanning) return;
+    const key = `${uploadedImage.name}-${uploadedImage.size}-${uploadedImage.lastModified}`;
+    if (autoStartedKey.current === key) return;
+    autoStartedKey.current = key;
+    const timer = window.setTimeout(() => {
+      void handleScan(uploadedImage);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [uploadedImage, isScanning, ocrMode]);
 
-      <div className="flex items-center gap-3">
-        <label
-          htmlFor="receipt-file"
-          className="cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          {uploadedImage ? "Change File" : "Choose File"}
-        </label>
-        <span className="text-sm text-slate-600">
-          {uploadedImage ? (
-            <span className="font-medium text-slate-900">{uploadedImage.name}</span>
-          ) : (
-            "No file chosen"
-          )}
-        </span>
-        <input
-          id="receipt-file"
-          type="file"
-          accept="image/*"
-          onChange={(event) => setUploadedImage(event.target.files?.[0] ?? null)}
-          className="sr-only"
-        />
-        {!autoLoadSample && (
-          <>
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">
+          {isScanning ? "Scanning..." : "Scan receipt"}
+        </h2>
+        {onCancel ? (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Back
+          </button>
+        ) : null}
+      </div>
+
+      {isScanning ? (
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          {previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={previewUrl}
+              alt="Receipt preview"
+              className="mx-auto max-h-48 rounded-md object-contain"
+            />
+          ) : null}
+          <p className="text-sm text-slate-600">Reading items...</p>
+          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-teal-600 transition-[width] duration-200 motion-reduce:transition-none"
+              style={{ width: `${Math.max(scanProgress, 8)}%` }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4 rounded-xl border border-dashed border-slate-300 bg-white p-4">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <label
               htmlFor="receipt-camera"
-              className="inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-14 cursor-pointer items-center justify-center rounded-md bg-teal-600 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-500 sm:hidden"
             >
-              Take Photo
+              Take photo
             </label>
             <input
               id="receipt-camera"
               type="file"
               accept="image/*"
               capture="environment"
-              onChange={(event) => setUploadedImage(event.target.files?.[0] ?? null)}
+              onChange={(event) => selectFile(event.target.files?.[0] ?? null)}
               className="sr-only"
             />
-          </>
-        )}
-      </div>
+            <label
+              htmlFor="receipt-file"
+              className="inline-flex min-h-14 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              {uploadedImage ? "Change file" : "Choose from files"}
+            </label>
+            <input
+              id="receipt-file"
+              type="file"
+              accept="image/*"
+              onChange={(event) => selectFile(event.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+          </div>
+          <p className="text-sm text-slate-500">
+            Tip: flat surface, good light, whole receipt in frame.
+          </p>
+          {uploadedImage ? (
+            <p className="text-sm text-slate-700">
+              Selected: <span className="font-medium">{uploadedImage.name}</span>
+            </p>
+          ) : null}
+        </div>
+      )}
 
-      <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <label className="text-sm text-slate-700">
-          OCR Mode:
-          <select
-            value={ocrMode}
-            onChange={(event) => setOcrMode(event.target.value as "cloud" | "local")}
-            className="ml-2 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+      {!isScanning && onStartManual ? (
+        <p className="text-sm text-slate-600">
+          Prefer not to scan?{" "}
+          <button
+            type="button"
+            onClick={onStartManual}
+            className="font-medium text-teal-700 hover:underline"
           >
-            <option value="cloud">High Accuracy (Google Vision)</option>
-            <option value="local">Offline (Tesseract)</option>
-          </select>
-        </label>
-      </div>
+            Enter items manually
+          </button>
+        </p>
+      ) : null}
 
-      <button
-        type="button"
-        onClick={handleScan}
-        disabled={isScanning || !uploadedImage}
-        className="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-400 md:w-auto"
-      >
-        {isScanning ? `Scanning... ${scanProgress}%` : "Run OCR Scan"}
-      </button>
+      {!isScanning ? (
+        <details className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm">
+          <summary className="cursor-pointer font-medium text-slate-700">Scan settings</summary>
+          <label className="mt-2 flex flex-col gap-1 text-slate-700">
+            OCR mode
+            <select
+              value={ocrMode}
+              onChange={(event) => setOcrMode(event.target.value as "cloud" | "local")}
+              className="rounded-md border border-slate-300 bg-white px-2 py-2 text-base"
+            >
+              <option value="cloud">High Accuracy (Google Vision)</option>
+              <option value="local">Offline (Tesseract)</option>
+            </select>
+          </label>
+        </details>
+      ) : null}
 
       {status ? <p className="text-sm text-amber-700">{status}</p> : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
@@ -231,13 +298,6 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
   );
 }
 
-/**
- * Sends an image to the server-side /api/ocr endpoint (Google Vision).
- *
- * @param file - Receipt image file.
- * @returns Extracted text and word bounding boxes.
- * @throws If the cloud OCR request fails.
- */
 async function runCloudOcr(file: File): Promise<ScanResult> {
   const formData = new FormData();
   formData.append("image", file);
@@ -256,18 +316,10 @@ async function runCloudOcr(file: File): Promise<ScanResult> {
   };
 }
 
-/**
- * Runs Tesseract.js OCR entirely in the browser.
- *
- * @param file - Receipt image file.
- * @param onProgress - Callback fired with recognition progress (0-100).
- * @returns Extracted text and word bounding boxes.
- */
 async function runLocalOcr(
   file: File,
   onProgress: (progress: number) => void,
 ): Promise<ScanResult> {
-  // Dynamic import so Tesseract.js is only loaded when local OCR is actually used.
   const Tesseract = (await import("tesseract.js")).default;
   const result = await Tesseract.recognize(file, "eng", {
     logger: (message) => {
@@ -298,12 +350,6 @@ async function runLocalOcr(
   };
 }
 
-/**
- * Filters out words with invalid or missing bounding box coordinates.
- *
- * @param words - Raw word array from an OCR engine.
- * @returns Sanitized array of valid OCRWord objects.
- */
 function sanitizeWords(words: Array<Partial<OCRWord> | null | undefined> | undefined): OCRWord[] {
   return (words ?? []).reduce<OCRWord[]>((acc, word) => {
     if (!word) return acc;

@@ -20,20 +20,24 @@ export function useExtraCharges(itemsSubtotal: number) {
   useEffect(() => {
     // eslint-disable-next-line
     setExtraCharges((current) =>
-      current.map((charge) => ({
-        ...charge,
-        amount:
-          charge.rate > 0 && itemsSubtotal > 0
-            ? Math.round((charge.rate / 100) * itemsSubtotal * 100) / 100
-            : 0,
-      })),
+      current.map((charge) => {
+        // rate === 0 means a fixed amount (e.g. Adjustment); leave it alone.
+        if (charge.rate <= 0) return charge;
+        return {
+          ...charge,
+          amount:
+            itemsSubtotal > 0
+              ? Math.round((charge.rate / 100) * itemsSubtotal * 100) / 100
+              : 0,
+        };
+      }),
     );
   }, [itemsSubtotal]);
 
   /**
    * Updates a field (label or rate) on an extra charge.
-   * When rate is changed, amount is auto-calculated from the current subtotal.
-   * Amount is read-only and derived from rate% × subtotal.
+   * When rate > 0, amount is auto-calculated from the current subtotal.
+   * When rate is 0, amount is treated as a fixed value and left unchanged.
    */
   function updateExtraCharge(extraChargeId: string, field: "label" | "rate", value: string) {
     setExtraCharges((current) =>
@@ -45,14 +49,45 @@ export function useExtraCharges(itemsSubtotal: number) {
         }
 
         const newRate = Number.isFinite(Number(value)) ? Number(value) : 0;
+        if (newRate <= 0) {
+          return { ...charge, rate: 0 };
+        }
+
         const newAmount =
-          newRate > 0 && itemsSubtotal > 0
+          itemsSubtotal > 0
             ? Math.round((newRate / 100) * itemsSubtotal * 100) / 100
             : 0;
 
         return { ...charge, rate: newRate, amount: newAmount };
       }),
     );
+  }
+
+  /**
+   * Sets a fixed-amount "Adjustment" charge so items + charges equals the
+   * receipt total. Replaces any existing Adjustment row.
+   */
+  function applyReceiptTotalAdjustment(receiptTotal: number, itemsSubtotalValue: number) {
+    setExtraCharges((current) => {
+      const withoutAdjustment = current.filter(
+        (charge) => charge.label.toLowerCase() !== "adjustment",
+      );
+      const otherTotal = withoutAdjustment.reduce((sum, charge) => sum + charge.amount, 0);
+      const adjustmentAmount =
+        Math.round((receiptTotal - itemsSubtotalValue - otherTotal) * 100) / 100;
+      if (Math.abs(adjustmentAmount) < 0.005) {
+        return withoutAdjustment;
+      }
+      return [
+        ...withoutAdjustment,
+        {
+          id: crypto.randomUUID(),
+          label: "Adjustment",
+          rate: 0,
+          amount: adjustmentAmount,
+        },
+      ];
+    });
   }
 
   /** Removes an extra charge. */
@@ -84,5 +119,6 @@ export function useExtraCharges(itemsSubtotal: number) {
     deleteExtraCharge,
     addExtraCharge,
     setCharges,
+    applyReceiptTotalAdjustment,
   };
 }

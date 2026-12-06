@@ -14,8 +14,7 @@ import type {
   ReceiptViewMode,
 } from "@/lib/types";
 import type { ReceiptSummary } from "@/lib/receipt-parser";
-import { toPriceNumber } from "@/lib/utils";
-import { CURRENCY } from "@/lib/constants";
+import { formatCurrency, toPriceNumber } from "@/lib/utils";
 
 interface ReceiptsSectionProps {
   receiptViewMode: ReceiptViewMode;
@@ -52,7 +51,7 @@ export function ReceiptsSection({
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 p-4">
       <h2 className="text-lg font-semibold text-slate-900">
-        5) Personalized Receipts
+        Personalized Receipts
       </h2>
 
       {/* Toggle between view modes */}
@@ -127,20 +126,22 @@ export function ReceiptsSection({
                 {entry.items.map((item) => (
                   <li key={item.id} className="flex justify-between gap-2">
                     <span className="truncate">{item.name}</span>
-                    <span>{CURRENCY} {toPriceNumber(item.price).toFixed(2)}</span>
+                    <span className="tabular-nums">
+                      {formatCurrency(toPriceNumber(item.price))}
+                    </span>
                   </li>
                 ))}
                 {entry.items.length === 0 ? <li>No assigned items.</li> : null}
               </ul>
               <div className="mt-3 space-y-1 border-t border-slate-200 pt-2 text-sm text-slate-800">
-                <p>Subtotal: {CURRENCY} {entry.subtotal.toFixed(2)}</p>
+                <p className="tabular-nums">Subtotal: {formatCurrency(entry.subtotal)}</p>
                 {entry.extraChargeBreakdown.map((charge) => (
-                  <p key={charge.id}>
-                    {charge.label}: {CURRENCY} {charge.amount.toFixed(2)}
+                  <p key={charge.id} className="tabular-nums">
+                    {charge.label}: {formatCurrency(charge.amount)}
                   </p>
                 ))}
-                <p className="font-semibold text-slate-900">
-                  Total: {CURRENCY} {entry.total.toFixed(2)}
+                <p className="font-semibold text-slate-900 tabular-nums">
+                  Total: {formatCurrency(entry.total)}
                 </p>
               </div>
             </article>
@@ -160,15 +161,15 @@ export function ReceiptsSection({
                 <span className="font-medium text-slate-900">
                   {entry.person.emoji} {entry.person.name}
                 </span>
-                <span className="text-slate-700">
-                  {CURRENCY} {entry.total.toFixed(2)}
+                <span className="text-slate-700 tabular-nums">
+                  {formatCurrency(entry.total)}
                 </span>
               </div>
             ))}
           </div>
           <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
             <span>Total</span>
-            <span>{CURRENCY} {consolidatedGrandTotal.toFixed(2)}</span>
+            <span className="tabular-nums">{formatCurrency(consolidatedGrandTotal)}</span>
           </div>
         </div>
       )}
@@ -192,15 +193,15 @@ export function ReceiptsSection({
               <div
                 key={row.id}
                 className={`flex items-center justify-between py-3 text-sm ${
-                  row.isUnassigned ? "border-l-4 border-red-500 pl-3" : ""
+                  row.isUnassigned ? "border-l-4 border-amber-500 pl-3" : ""
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="truncate font-medium text-slate-900">{row.name}</p>
                   <p className="text-xs">{row.status}</p>
                 </div>
-                <span className="ml-4 whitespace-nowrap font-medium text-slate-900">
-                  {CURRENCY} {row.originalPrice.toFixed(2)}
+                <span className="ml-4 whitespace-nowrap font-medium text-slate-900 tabular-nums">
+                  {formatCurrency(row.originalPrice)}
                 </span>
               </div>
             ))}
@@ -214,21 +215,19 @@ export function ReceiptsSection({
           <div className="mt-4 space-y-1 border-t border-slate-200 pt-3 text-sm">
             <p className="flex items-center justify-between">
               <span className="text-slate-600">Subtotal</span>
-              <span className="font-medium text-slate-900">
-                {CURRENCY} {originalSubtotal.toFixed(2)}
+              <span className="font-medium text-slate-900 tabular-nums">
+                {formatCurrency(originalSubtotal)}
               </span>
             </p>
             <p className="flex items-center justify-between">
               <span className="text-slate-600">Extra Charges</span>
-              <span className="font-medium text-slate-900">
-                {CURRENCY} {extraChargesTotal.toFixed(2)}
+              <span className="font-medium text-slate-900 tabular-nums">
+                {formatCurrency(extraChargesTotal)}
               </span>
             </p>
             <p className="flex items-center justify-between text-base font-bold text-slate-900">
               <span>Total</span>
-              <span>
-                {CURRENCY} {originalTotal.toFixed(2)}
-              </span>
+              <span className="tabular-nums">{formatCurrency(originalTotal)}</span>
             </p>
           </div>
 

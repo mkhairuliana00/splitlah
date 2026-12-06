@@ -14,8 +14,8 @@ export type Person = {
 /** Receipt item as displayed in the UI; price may be an empty string while editing. */
 export type DisplayItem = Omit<ReceiptItem, "price"> & { price: number | string };
 
-/** Maps itemId -> personId for assignments. */
-export type ItemAssignments = Record<string, string>;
+/** Maps itemId -> personIds (empty / missing = unassigned; multiple = equal split). */
+export type ItemAssignments = Record<string, string[]>;
 
 /** View mode for the Assign Items section. */
 export type AssignViewMode = "items" | "people";

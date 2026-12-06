@@ -55,7 +55,7 @@ export function ReceiptSummarySection({
             htmlFor="total-paid"
             className="mb-1 block text-xs font-medium text-slate-500"
           >
-            Total Paid (MYR)
+            Total Paid (RM)
           </label>
           <input
             id="total-paid"

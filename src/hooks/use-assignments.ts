@@ -1,15 +1,16 @@
 /**
  * Hook that manages item-to-person assignments and the Assign Items view modes.
+ * An item may be assigned to zero, one, or many people (equal price split).
  */
 
 "use client";
 
 import { useState } from "react";
 
-import type { AssignViewMode, DisplayItem, ItemAssignments } from "@/lib/types";
+import type { AssignViewMode, DisplayItem, ItemAssignments, Person } from "@/lib/types";
 
 export function useAssignments() {
-  /** Maps each item ID to the assigned person ID. */
+  /** Maps each item ID to assigned person IDs. */
   const [assignments, setAssignments] = useState<ItemAssignments>({});
   /** Current view mode in the Assign Items section. */
   const [viewMode, setViewMode] = useState<AssignViewMode>("items");
@@ -18,15 +19,58 @@ export function useAssignments() {
   /** Draft checkbox selections per person during People View editing. */
   const [peopleDraftItems, setPeopleDraftItems] = useState<Record<string, Set<string>>>({});
 
-  /** Assigns an item to a person (or unassigns when personId is empty). */
-  function assignItem(itemId: string, personId: string) {
+  /** Replaces assignees for an item (empty array unassigns). */
+  function assignItem(itemId: string, personIds: string[]) {
     setAssignments((current) => {
-      if (!personId) {
-        const next = { ...current };
+      const next = { ...current };
+      if (personIds.length === 0) {
         delete next[itemId];
-        return next;
+      } else {
+        next[itemId] = Array.from(new Set(personIds));
       }
-      return { ...current, [itemId]: personId };
+      return next;
+    });
+  }
+
+  /** Toggles one person on/off for an item. */
+  function togglePersonOnItem(itemId: string, personId: string) {
+    setAssignments((current) => {
+      const existing = current[itemId] ?? [];
+      const has = existing.includes(personId);
+      const nextIds = has
+        ? existing.filter((id) => id !== personId)
+        : [...existing, personId];
+      const next = { ...current };
+      if (nextIds.length === 0) {
+        delete next[itemId];
+      } else {
+        next[itemId] = nextIds;
+      }
+      return next;
+    });
+  }
+
+  /** Assigns every person to an item (equal split). */
+  function assignAllPeopleToItem(itemId: string, people: Person[]) {
+    assignItem(
+      itemId,
+      people.map((person) => person.id),
+    );
+  }
+
+  /** Assigns every unassigned item to all people (equal split each). */
+  function splitUnassignedEqually(items: DisplayItem[], people: Person[]) {
+    if (people.length === 0) return;
+    const everyone = people.map((person) => person.id);
+    setAssignments((current) => {
+      const next = { ...current };
+      for (const item of items) {
+        const assignees = next[item.id] ?? [];
+        if (assignees.length === 0) {
+          next[item.id] = [...everyone];
+        }
+      }
+      return next;
     });
   }
 
@@ -44,13 +88,14 @@ export function useAssignments() {
     });
   }
 
-  /** Removes all assignments pointing to a deleted person. */
+  /** Removes a deleted person from every item's assignee list. */
   function removePersonAssignments(personId: string) {
     setAssignments((current) => {
       const next: ItemAssignments = {};
-      for (const [itemId, assignedPersonId] of Object.entries(current)) {
-        if (assignedPersonId !== personId) {
-          next[itemId] = assignedPersonId;
+      for (const [itemId, personIds] of Object.entries(current)) {
+        const filtered = personIds.filter((id) => id !== personId);
+        if (filtered.length > 0) {
+          next[itemId] = filtered;
         }
       }
       return next;
@@ -60,7 +105,9 @@ export function useAssignments() {
   /** Enters edit mode for a person in People View, initializing draft with their current items. */
   function enterPeopleEdit(personId: string, items: DisplayItem[]) {
     const currentAssignedItemIds = new Set(
-      items.filter((item) => assignments[item.id] === personId).map((item) => item.id),
+      items
+        .filter((item) => (assignments[item.id] ?? []).includes(personId))
+        .map((item) => item.id),
     );
     setPeopleEditMode((prev) => ({ ...prev, [personId]: true }));
     setPeopleDraftItems((prev) => ({ ...prev, [personId]: currentAssignedItemIds }));
@@ -86,16 +133,22 @@ export function useAssignments() {
     setAssignments((current) => {
       const next: ItemAssignments = { ...current };
 
-      // Unassign items previously assigned to this person that are no longer in draft.
-      for (const [itemId, assignedPersonId] of Object.entries(current)) {
-        if (assignedPersonId === personId && !draft.has(itemId)) {
-          delete next[itemId];
+      for (const [itemId, personIds] of Object.entries(current)) {
+        if (personIds.includes(personId) && !draft.has(itemId)) {
+          const filtered = personIds.filter((id) => id !== personId);
+          if (filtered.length === 0) {
+            delete next[itemId];
+          } else {
+            next[itemId] = filtered;
+          }
         }
       }
 
-      // Assign all draft items to this person.
       for (const itemId of draft) {
-        next[itemId] = personId;
+        const existing = next[itemId] ?? [];
+        if (!existing.includes(personId)) {
+          next[itemId] = [...existing, personId];
+        }
       }
 
       return next;
@@ -135,6 +188,9 @@ export function useAssignments() {
     peopleEditMode,
     peopleDraftItems,
     assignItem,
+    togglePersonOnItem,
+    assignAllPeopleToItem,
+    splitUnassignedEqually,
     resetAssignments,
     removeAssignment,
     removePersonAssignments,

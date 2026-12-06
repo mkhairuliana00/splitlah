@@ -2,6 +2,21 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-03-07 — R-014 slices 4–8: staged workspace, share, charges, polish
+- **What:** Added empty/scanning/review/share stages, sticky mobile settlement bar + desktop Who owes what column, share sheet with preview, collapsed charges with duplicate-label hints, teal accent tokens, `prefers-reduced-motion`, and auto-run OCR with settings collapsed.
+- **Why:** Deliver Direction B from the Claude UI spike: guided start, live assignment feedback, and trustworthy share.
+- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+
+## 2026-03-07 — R-014 slices 2–3: chip assignment + unassigned state
+- **What:** Replaced per-item `<select>` with shared `ItemRow` chip toggles (multi-person equal split), edit-on-demand rows, unassigned amber banner/counter, and Split unassigned equally.
+- **Why:** Cut the highest-friction assignment loop and make unassigned items obvious.
+- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+
+## 2026-03-07 — R-014 slice 1: RM formatter + reconciliation
+- **What:** Added `formatCurrency` via `Intl.NumberFormat('en-MY')`, replaced user-facing MYR labels with RM, and added a reconciliation banner with Use receipt total / Fix charges (fixed Adjustment charge when rate is 0).
+- **Why:** Surface silent computed-vs-receipt total mismatches and match Malaysian receipt money formatting.
+- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+
 ## 2026-12-06 — Design & mobile app evaluation spikes (R-011, R-012)
 - **What:** Completed `docs/product/r-011-design-spike.md` (prioritized UI/UX recommendations across desktop and mobile) and `docs/product/r-012-mobile-app-spike.md` (PWA vs. Capacitor vs. React Native comparison, recommending PWA first).
 - **Why:** Establish clear, prioritized next steps for visual polish and mobile distribution.

@@ -5,6 +5,13 @@
 import { NICE_EMOJIS, CURRENCY } from "@/lib/constants";
 import type { DisplayItem } from "@/lib/types";
 
+const moneyFormatter = new Intl.NumberFormat("en-MY", {
+  style: "currency",
+  currency: CURRENCY,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 /** Returns a random emoji from the pool. */
 export function getRandomEmoji(): string {
   return NICE_EMOJIS[Math.floor(Math.random() * NICE_EMOJIS.length)] ?? "🙂";
@@ -16,9 +23,14 @@ export function toPriceNumber(price: number | string): number {
   return typeof price === "number" ? price : Number(price);
 }
 
-/** Formats a number as a currency string, e.g. "MYR 12.34". */
+/** Formats a number for display, e.g. "RM 12.34" (ISO code stays MYR internally). */
 export function formatCurrency(amount: number): string {
-  return `${CURRENCY} ${amount.toFixed(2)}`;
+  return moneyFormatter.format(Number.isFinite(amount) ? amount : 0);
+}
+
+/** Absolute difference under half a sen counts as matching. */
+export function totalsMatch(a: number, b: number): boolean {
+  return Math.abs(a - b) < 0.005;
 }
 
 /**

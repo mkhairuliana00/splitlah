@@ -26,7 +26,7 @@ export function PeopleSection({
 }: PeopleSectionProps) {
   return (
     <section className={CARD_CLASS}>
-      <h2 className="text-lg font-semibold text-slate-900">2) People</h2>
+      <h2 className="text-lg font-semibold text-slate-900">People</h2>
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
           <input

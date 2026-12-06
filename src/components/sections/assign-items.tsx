@@ -1,11 +1,13 @@
 /**
- * Section: Assign Items — assign receipt items to people.
- * Supports two view modes: "items" (dropdowns per item) and "people"
- * (checkboxes per person for each item).
+ * Section: Assign Items — chip toggle assignment with shared ItemRow.
+ * Supports Items View (chip rows) and People View (checkbox drafts).
  */
 
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
+import { ItemRow } from "@/components/item-row";
 import type {
   AssignViewMode,
   DisplayItem,
@@ -14,29 +16,25 @@ import type {
 } from "@/lib/types";
 import {
   CARD_CLASS,
-  INPUT_CLASS,
-  INPUT_ITEM_CLASS,
   BTN_ACCENT,
-  BTN_DANGER,
-  BTN_DANGER_LG,
-  BTN_SPLIT,
-  BTN_SPLIT_LG,
 } from "@/lib/constants";
-import { toPriceNumber } from "@/lib/utils";
+import { formatCurrency, toPriceNumber } from "@/lib/utils";
 
 interface AssignItemsSectionProps {
   items: DisplayItem[];
   people: Person[];
   assignments: ItemAssignments;
+  unassignedCount: number;
   viewMode: AssignViewMode;
   onSetViewMode: (mode: AssignViewMode) => void;
-  onAssignItem: (itemId: string, personId: string) => void;
+  onTogglePersonOnItem: (itemId: string, personId: string) => void;
+  onAssignAllPeopleToItem: (itemId: string) => void;
+  onSplitUnassignedEqually: () => void;
   onRenameItem: (itemId: string, nextName: string) => void;
   onUpdateItemPrice: (itemId: string, value: string) => void;
   onFinalizeItemPrice: (itemId: string) => void;
   onDeleteItem: (itemId: string) => void;
   onAddAssignItem: () => void;
-  onSplitItem: (itemId: string) => void;
   peopleEditMode: Record<string, boolean>;
   peopleDraftItems: Record<string, Set<string>>;
   onEnterPeopleEdit: (personId: string, items: DisplayItem[]) => void;
@@ -49,15 +47,17 @@ export function AssignItemsSection({
   items,
   people,
   assignments,
+  unassignedCount,
   viewMode,
   onSetViewMode,
-  onAssignItem,
+  onTogglePersonOnItem,
+  onAssignAllPeopleToItem,
+  onSplitUnassignedEqually,
   onRenameItem,
   onUpdateItemPrice,
   onFinalizeItemPrice,
   onDeleteItem,
   onAddAssignItem,
-  onSplitItem,
   peopleEditMode,
   peopleDraftItems,
   onEnterPeopleEdit,
@@ -65,11 +65,49 @@ export function AssignItemsSection({
   onSavePeopleEdit,
   onCancelPeopleEdit,
 }: AssignItemsSectionProps) {
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [showAllAssignedFlash, setShowAllAssignedFlash] = useState(false);
+  const prevUnassignedRef = useRef(unassignedCount);
+
+  useEffect(() => {
+    const prev = prevUnassignedRef.current;
+    prevUnassignedRef.current = unassignedCount;
+    if (!(prev > 0 && unassignedCount === 0 && items.length > 0)) return;
+    const showTimer = window.setTimeout(() => setShowAllAssignedFlash(true), 0);
+    const hideTimer = window.setTimeout(() => setShowAllAssignedFlash(false), 1600);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [unassignedCount, items.length]);
+
   return (
     <section className={CARD_CLASS}>
-      <h2 className="text-lg font-semibold text-slate-900">3) Assign Items</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Assign Items</h2>
 
-      {/* View mode toggle */}
+      {viewMode === "items" && items.length > 0 ? (
+        <div className="space-y-2">
+          {unassignedCount > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+              <span>
+                {unassignedCount} of {items.length} items unassigned
+              </span>
+              <button
+                type="button"
+                onClick={onSplitUnassignedEqually}
+                className="rounded-md bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-500"
+              >
+                Split unassigned equally
+              </button>
+            </div>
+          ) : showAllAssignedFlash ? (
+            <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
+              All items assigned
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex gap-1 rounded-md bg-slate-100 p-1">
         <button
           type="button"
@@ -95,168 +133,86 @@ export function AssignItemsSection({
         </button>
       </div>
 
-      {/* Items view: mobile cards */}
       {viewMode === "items" && (
         <div className="space-y-2 md:hidden">
-          {items.map((item) => (
-            <div key={item.id} className={CARD_CLASS}>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500">
-                  Item Name
-                </label>
-                <input
-                  type="text"
-                  value={item.name}
-                  onChange={(event) => onRenameItem(item.id, event.target.value)}
-                  className={INPUT_ITEM_CLASS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500">
-                  Price (MYR)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={item.price}
-                  onChange={(event) => onUpdateItemPrice(item.id, event.target.value)}
-                  onBlur={() => onFinalizeItemPrice(item.id)}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500">
-                  Assign To
-                </label>
-                <select
-                  value={assignments[item.id] ?? ""}
-                  onChange={(event) => onAssignItem(item.id, event.target.value)}
-                  className={INPUT_CLASS}
-                >
-                  <option value="">Unassigned</option>
-                  {people.map((person) => (
-                    <option key={person.id} value={person.id}>
-                      {person.emoji} {person.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => onSplitItem(item.id)}
-                  className={BTN_SPLIT_LG}
-                >
-                  Split
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDeleteItem(item.id)}
-                  className={BTN_DANGER_LG}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={onAddAssignItem}
-            className={BTN_ACCENT}
-          >
+          {items.map((item) => {
+            const assigneeIds = assignments[item.id] ?? [];
+            return (
+              <ItemRow
+                key={item.id}
+                item={item}
+                people={people}
+                assigneeIds={assigneeIds}
+                layout="mobile"
+                isEditing={editingItemId === item.id}
+                isUnassigned={assigneeIds.length === 0}
+                onTogglePerson={(personId) => onTogglePersonOnItem(item.id, personId)}
+                onAssignAll={() => onAssignAllPeopleToItem(item.id)}
+                onStartEdit={() => setEditingItemId(item.id)}
+                onStopEdit={() => setEditingItemId(null)}
+                onRenameItem={(nextName) => onRenameItem(item.id, nextName)}
+                onUpdateItemPrice={(value) => onUpdateItemPrice(item.id, value)}
+                onFinalizeItemPrice={() => onFinalizeItemPrice(item.id)}
+                onDeleteItem={() => {
+                  onDeleteItem(item.id);
+                  setEditingItemId(null);
+                }}
+              />
+            );
+          })}
+          <button type="button" onClick={onAddAssignItem} className={BTN_ACCENT}>
             Add Item
           </button>
         </div>
       )}
 
-      {/* Items view: desktop table */}
       {viewMode === "items" && (
         <div className="hidden overflow-x-auto rounded-md border border-slate-200 md:block">
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-50">
               <tr>
-                <th className="px-3 py-2 text-left font-semibold text-slate-900">
-                  Item
-                </th>
-                <th className="px-3 py-2 text-left font-semibold text-slate-900">
-                  Price
-                </th>
-                <th className="px-3 py-2 text-left font-semibold text-slate-900">
-                  Assign To
-                </th>
-                <th className="px-3 py-2 text-left font-semibold text-slate-900">
-                  Actions
-                </th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-900">Item</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-900">Price</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-900">Who</th>
+                <th className="px-3 py-2 text-left font-semibold text-slate-900">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white">
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-3 py-2">
-                    <input
-                      type="text"
-                      value={item.name}
-                      onChange={(event) => onRenameItem(item.id, event.target.value)}
-                      className={INPUT_ITEM_CLASS}
-                    />
-                  </td>
-                  <td className="px-3 py-2">
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={item.price}
-                      onChange={(event) => onUpdateItemPrice(item.id, event.target.value)}
-                      onBlur={() => onFinalizeItemPrice(item.id)}
-                      className={INPUT_CLASS}
-                    />
-                  </td>
-                  <td className="px-3 py-2">
-                    <select
-                      value={assignments[item.id] ?? ""}
-                      onChange={(event) => onAssignItem(item.id, event.target.value)}
-                      className={INPUT_CLASS}
-                    >
-                      <option value="">Unassigned</option>
-                      {people.map((person) => (
-                        <option key={person.id} value={person.id}>
-                          {person.emoji} {person.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-3 py-2">
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onSplitItem(item.id)}
-                        className={BTN_SPLIT}
-                      >
-                        Split
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteItem(item.id)}
-                        className={BTN_DANGER}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {items.map((item) => {
+                const assigneeIds = assignments[item.id] ?? [];
+                return (
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    people={people}
+                    assigneeIds={assigneeIds}
+                    layout="desktop"
+                    isEditing={editingItemId === item.id}
+                    isUnassigned={assigneeIds.length === 0}
+                    onTogglePerson={(personId) => onTogglePersonOnItem(item.id, personId)}
+                    onAssignAll={() => onAssignAllPeopleToItem(item.id)}
+                    onStartEdit={() => setEditingItemId(item.id)}
+                    onStopEdit={() => setEditingItemId(null)}
+                    onRenameItem={(nextName) => onRenameItem(item.id, nextName)}
+                    onUpdateItemPrice={(value) => onUpdateItemPrice(item.id, value)}
+                    onFinalizeItemPrice={() => onFinalizeItemPrice(item.id)}
+                    onDeleteItem={() => {
+                      onDeleteItem(item.id);
+                      setEditingItemId(null);
+                    }}
+                  />
+                );
+              })}
             </tbody>
           </table>
-          <button
-            type="button"
-            onClick={onAddAssignItem}
-            className={BTN_ACCENT}
-          >
-            Add Item
-          </button>
+          <div className="p-3">
+            <button type="button" onClick={onAddAssignItem} className={BTN_ACCENT}>
+              Add Item
+            </button>
+          </div>
         </div>
       )}
 
-      {/* People view: checkboxes per person */}
       {viewMode === "people" && (
         <div className="space-y-3">
           {people.map((person) => {
@@ -302,7 +258,7 @@ export function AssignItemsSection({
                   {items.map((item) => {
                     const checked = isEditing
                       ? draftItems.has(item.id)
-                      : assignments[item.id] === person.id;
+                      : (assignments[item.id] ?? []).includes(person.id);
                     return (
                       <label
                         key={item.id}
@@ -316,8 +272,8 @@ export function AssignItemsSection({
                           className="h-4 w-4 rounded border-slate-300 text-emerald-600"
                         />
                         <span className="flex-1 truncate">{item.name}</span>
-                        <span className="text-slate-500">
-                          MYR {toPriceNumber(item.price).toFixed(2)}
+                        <span className="tabular-nums text-slate-500">
+                          {formatCurrency(toPriceNumber(item.price))}
                         </span>
                       </label>
                     );

@@ -10,19 +10,19 @@ export const NICE_EMOJIS = ["🙂", "😊", "🌟", "🌸", "🍀", "🐱", "�
 
 // ── Shared Tailwind class strings ────────────────────────────────────────────
 
-/** Standard text input styling. */
+/** Standard text input styling (16px on mobile to avoid iOS zoom). */
 export const INPUT_CLASS =
-  "w-full rounded-md border border-slate-300 px-2 py-1 text-sm text-slate-900 outline-none ring-emerald-300 focus:ring-2";
+  "w-full rounded-md border border-slate-300 px-2 py-2 text-base text-slate-900 outline-none ring-teal-300 focus:ring-2";
 
 /** Bolder text input for item names. */
 export const INPUT_ITEM_CLASS =
-  "w-full rounded-md border border-slate-300 px-2 py-1 text-sm font-medium text-slate-900 outline-none ring-emerald-300 focus:ring-2";
+  "w-full rounded-md border border-slate-300 px-2 py-2 text-base font-medium text-slate-900 outline-none ring-teal-300 focus:ring-2";
 
-/** Primary dark button. */
+/** Primary brand button. */
 export const BTN_PRIMARY =
-  "rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700";
+  "rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500";
 
-/** Destructive red button. */
+/** Destructive red button (edit/confirm contexts only). */
 export const BTN_DANGER =
   "rounded-md bg-red-600 px-2 py-1 text-xs font-semibold text-white hover:bg-red-500";
 
@@ -30,9 +30,9 @@ export const BTN_DANGER =
 export const BTN_DANGER_LG =
   "rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500";
 
-/** Accent emerald button. */
+/** Accent teal button. */
 export const BTN_ACCENT =
-  "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500";
+  "rounded-md bg-teal-600 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-500";
 
 /** Sky-blue split button. */
 export const BTN_SPLIT =

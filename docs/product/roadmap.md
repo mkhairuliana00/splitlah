@@ -46,14 +46,16 @@
   - Pre-fills the people list to the suggested count after scanning a receipt, while still allowing the user to add or remove people freely.
 
 ### R-014 — UI/UX design revamp (desktop & mobile web)
-- **Status:** todo
+- **Status:** in_progress
 - **Priority:** unset
-- **Objective:** Implement the prioritized web UI/UX improvements from `R-011` across desktop and mobile browsers without packaging as a native mobile app.
+- **Objective:** Implement Direction B (sticky workspace + guided empty/scan) from [claudeSpike.md](claudeSpike.md) across desktop and mobile browsers without packaging as a native mobile app.
 - **Acceptance:**
-  - Highlight unassigned items and add a one-tap "Split equally" action per item.
-  - Add a sticky mobile settlement bar (`Assigned / Total` + Jump to Summary) and 44px+ touch targets for person chips.
-  - Show Cloud vs. Local OCR feedback badge after scanning and polish the empty-state onboarding hero.
-- **Links:** [R-011 design spike](r-011-design-spike.md)
+  - Guided empty state shows Scan / Sample / Manual entry; scan auto-runs OCR with engine controls collapsed under settings.
+  - Workspace uses chip toggle assignment, unassigned banner + split-unassigned, sticky totals (mobile) / right column (desktop).
+  - Reconciliation line when computed total ≠ receipt total; share as bottom sheet (mobile) / right column (desktop) with message preview; `RM` display via formatter.
+- **Plan:** [r-014-ui-revamp-2026-03-07.md](../plans/r-014-ui-revamp-2026-03-07.md)
+- **Links:** [R-011 design spike](r-011-design-spike.md), [Claude UI/UX spike](claudeSpike.md)
+- **Notes:** Slices 1–8 implemented on branch; plan checklist complete. Manual phone thumb-reach pass still recommended before retiring the card. Gate 2 lint+build passed 2026-03-07.
 
 ### R-009 — Spike: publish Scan & Split safely on GitHub
 - **Status:** done ([spike report](r-009-github-publish-spike.md))
