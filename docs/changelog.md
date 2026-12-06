@@ -1,0 +1,42 @@
+# Development Changelog
+
+This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
+
+## 2026-12-05 — Add unit tests and project structure audit (R-010)
+- **What:** Added colocated unit tests for `parseReceiptData` in `src/lib/receipt-parser.test.ts` using `node:test`, added `"test"` script to `package.json`, enabled `allowImportingTsExtensions` in `tsconfig.json`, and documented the project/docs structure audit in `docs/product/r-010-project-structure-audit.md`.
+- **Why:** Establish automated parser verification and prepare the repository structure for public GitHub release.
+- **Links:** `docs/product/roadmap.md` (R-010), `docs/product/r-010-project-structure-audit.md`
+
+## 2026-12-05 — GitHub publish safety spike (R-009)
+- **What:** Audited tracked files and Git history for secrets and identifying receipt data, added `LICENSE` (MIT) and `.env.example`, and recorded the spike report in `docs/product/r-009-github-publish-spike.md`.
+- **Why:** Prepare the repository for safe public release on GitHub.
+- **Links:** `docs/product/roadmap.md` (R-009), `docs/product/r-009-github-publish-spike.md`
+
+## 2026-12-05 — Add OCR observability (R-002)
+- **What:** Added structured JSON logging for server (`/api/ocr`) and client (`scan.tsx`) OCR requests, recording the engine (`google_vision` or `tesseract`), fallback flag, latency, and error code/class on failure.
+- **Why:** Make OCR pipeline health, latency, and fallback behavior visible.
+- **Links:** `docs/product/roadmap.md` (R-002)
+
+## 2026-12-05 — Correct duplicate SST on Botanica scans (R-008)
+- **What:** Updated `extractExtraCharges` to stop at `tax summary`, ignore `(sst|tax|gst)\s*no` registration numbers, and skip standalone `Sub-Total` amounts so SST 6% is counted once (RM6.23).
+- **Why:** Footer tax summaries and registration numbers were being parsed as duplicate charges.
+- **Links:** `docs/product/roadmap.md` (R-008), `checks/botanica-receipt.mjs`
+
+## 2026-12-05 — Recover receipt items from grouped prices
+- **What:** When existing parsers return zero items, the app pairs consecutive quantity-prefixed dish names with an equal number of standalone prices in reading order. The scan button shows the count from the completed scan.
+- **Why:** Some receipts omit table headers and OCR reads several names before their prices.
+
+## 2026-12-04 — Raw OCR text for empty scans
+- **What:** Scans that produce no items let users reveal and select the original OCR text, or explain when the engine returned no text.
+- **Why:** Users can copy the scan output when reporting a receipt parsing issue.
+
+## 2026-09-30 — Google Vision billing fix
+- **What:** Fixed the Google Vision `BILLING_DISABLED` error.
+- **Why:** Restore cloud OCR after the billing-disabled response.
+- **Links:** `docs/product/roadmap.md` (context)
+
+## Minor updates
+
+- 2026-11-30 — Consolidated the product backlog into `docs/product/roadmap.md`.
+- 2026-11-30 — Added the project-specific product-management workflow and QA pipeline.
+- 2026-11-30 — Clarified that unprioritized roadmap ideas remain unset until product triage.
