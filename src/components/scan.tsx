@@ -182,20 +182,24 @@ export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: 
           onChange={(event) => setUploadedImage(event.target.files?.[0] ?? null)}
           className="sr-only"
         />
-        <label
-          htmlFor="receipt-camera"
-          className="inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Take Photo
-        </label>
-        <input
-          id="receipt-camera"
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={(event) => setUploadedImage(event.target.files?.[0] ?? null)}
-          className="sr-only"
-        />
+        {!autoLoadSample && (
+          <>
+            <label
+              htmlFor="receipt-camera"
+              className="inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Take Photo
+            </label>
+            <input
+              id="receipt-camera"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(event) => setUploadedImage(event.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+          </>
+        )}
       </div>
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
