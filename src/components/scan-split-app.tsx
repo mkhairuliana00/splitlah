@@ -50,6 +50,7 @@ import { CARD_CLASS, BTN_PRIMARY, CURRENCY, INPUT_CLASS } from "@/lib/constants"
 
 export default function ScanSplitApp() {
   const [scanView, setScanView] = useState(false);
+  const [autoLoadSample, setAutoLoadSample] = useState(false);
   const [scanError, setScanError] = useState("");
   const [receiptViewMode, setReceiptViewMode] = useState<ReceiptViewMode>("receipts");
   const [scanState, setScanState] = useState({ status: "idle", itemCount: 0 });
@@ -120,13 +121,20 @@ export default function ScanSplitApp() {
       {/* ── Scan / parse screen ───────────────────────────────────────────── */}
       {scanView ? (
         <section className={CARD_CLASS}>
-          <Scan onScanComplete={handleScanComplete} onStartManual={handleStartManual} />
+          <Scan
+            onScanComplete={handleScanComplete}
+            onStartManual={handleStartManual}
+            autoLoadSample={autoLoadSample}
+          />
         </section>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setScanView(true)}
+            onClick={() => {
+              setAutoLoadSample(false);
+              setScanView(true);
+            }}
             className={BTN_PRIMARY}
           >
             {scanState.status === "done"
@@ -136,7 +144,10 @@ export default function ScanSplitApp() {
           {scanState.status === "idle" && receiptHooks.items.length === 0 && (
             <button
               type="button"
-              onClick={() => setScanView(true)}
+              onClick={() => {
+                setAutoLoadSample(true);
+                setScanView(true);
+              }}
               className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Try Sample Receipt

@@ -8,7 +8,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { OCRWord } from "@/lib/receipt-parser";
 
@@ -24,6 +24,8 @@ type ScanProps = {
   onScanComplete: (result: ScanResult) => void;
   /** Callback invoked when the user chooses to start manually without a receipt. */
   onStartManual?: () => void;
+  /** Automatically load the first built-in sample receipt on mount. */
+  autoLoadSample?: boolean;
 };
 
 /** Built-in sample receipts available for quick testing. */
@@ -35,7 +37,7 @@ const SAMPLE_RECEIPTS = [
   },
 ];
 
-export default function Scan({ onScanComplete, onStartManual }: ScanProps) {
+export default function Scan({ onScanComplete, onStartManual, autoLoadSample }: ScanProps) {
   /** Currently selected image file. */
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   /** Whether an OCR scan is currently running. */
@@ -148,6 +150,12 @@ export default function Scan({ onScanComplete, onStartManual }: ScanProps) {
       setError("Failed to load sample receipt.");
     }
   }
+
+  useEffect(() => {
+    if (autoLoadSample && SAMPLE_RECEIPTS.length > 0) {
+      loadSample(SAMPLE_RECEIPTS[0].src, SAMPLE_RECEIPTS[0].filename);
+    }
+  }, [autoLoadSample]);
 
   return (
     <section className="space-y-4 rounded-xl border border-slate-200 p-4">
