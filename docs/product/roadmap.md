@@ -37,6 +37,14 @@
   - Compare candidate approaches on camera/OCR integration, offline/local Tesseract support, distribution effort, and code reuse with the current Next.js app.
   - Deliver a short spike report with a recommended path and next steps.
 
+### R-013 — Estimate diner count from receipt
+- **Status:** done
+- **Priority:** unset
+- **Objective:** Guess how many people are at the dinner based on the scanned receipt and pre-fill the people count.
+- **Acceptance:**
+  - Pure estimation helper infers a sensible diner count from parsed receipt items (e.g. drinks, mains, item quantities) with a minimum of 2 when items are present.
+  - Pre-fills the people list to the suggested count after scanning a receipt, while still allowing the user to add or remove people freely.
+
 ### R-009 — Spike: publish Scan & Split safely on GitHub
 - **Status:** done ([spike report](r-009-github-publish-spike.md))
 - **Objective:** Identify what must change before making the repository public and recommend an OCR setup that someone cloning it can use without the maintainer's Google Vision key.

@@ -30,6 +30,7 @@ export function useReceiptItems() {
    * caller can coordinate state resets.
    */
   function handleScanComplete(scanResult: ScanResult): {
+    items: DisplayItem[];
     extraCharges: ExtraCharge[];
     itemError: string;
     itemCount: number;
@@ -50,7 +51,12 @@ export function useReceiptItems() {
         ? "OCR worked, but no table items were detected from columns. Try a clearer photo."
         : "";
 
-    return { extraCharges: parsedReceipt.extraCharges, itemError, itemCount: parsedItems.length };
+    return {
+      items: parsedItems,
+      extraCharges: parsedReceipt.extraCharges,
+      itemError,
+      itemCount: parsedItems.length,
+    };
   }
 
   /** Renames a receipt item. */

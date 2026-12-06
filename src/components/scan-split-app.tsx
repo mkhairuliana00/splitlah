@@ -45,6 +45,7 @@ import {
   useShare,
 } from "@/hooks/use-share";
 import type { ReceiptViewMode } from "@/lib/types";
+import { estimateDinerCount } from "@/lib/diner-estimator";
 import { toPriceNumber } from "@/lib/utils";
 import { CARD_CLASS, BTN_PRIMARY, CURRENCY, INPUT_CLASS } from "@/lib/constants";
 
@@ -73,10 +74,13 @@ export default function ScanSplitApp() {
   // ── Scan / parse flow ──────────────────────────────────────────────────
   async function handleScanComplete(scanResult: ScanResult) {
     setScanError("");
-    const { extraCharges, itemError, itemCount } =
+    const { items, extraCharges, itemError, itemCount } =
       receiptHooks.handleScanComplete(scanResult);
     assignHooks.resetAssignments();
     extraHooks.setCharges(extraCharges);
+    if (items.length > 0) {
+      peopleHooks.setPeopleCount(estimateDinerCount(items));
+    }
     if (itemError) {
       setScanError(itemError);
     }
@@ -95,6 +99,7 @@ export default function ScanSplitApp() {
     receiptHooks.handleScanComplete({ text: "", words: [] });
     assignHooks.resetAssignments();
     extraHooks.setCharges([]);
+    peopleHooks.setPeopleCount(2);
     setScanState({ status: "idle", itemCount: 0 });
   }
 
