@@ -45,6 +45,16 @@
   - Pure estimation helper infers a sensible diner count from parsed receipt items (e.g. drinks, mains, item quantities) with a minimum of 2 when items are present.
   - Pre-fills the people list to the suggested count after scanning a receipt, while still allowing the user to add or remove people freely.
 
+### R-014 — UI/UX design revamp (desktop & mobile web)
+- **Status:** todo
+- **Priority:** unset
+- **Objective:** Implement the prioritized web UI/UX improvements from `R-011` across desktop and mobile browsers without packaging as a native mobile app.
+- **Acceptance:**
+  - Highlight unassigned items and add a one-tap "Split equally" action per item.
+  - Add a sticky mobile settlement bar (`Assigned / Total` + Jump to Summary) and 44px+ touch targets for person chips.
+  - Show Cloud vs. Local OCR feedback badge after scanning and polish the empty-state onboarding hero.
+- **Links:** [R-011 design spike](r-011-design-spike.md)
+
 ### R-009 — Spike: publish Scan & Split safely on GitHub
 - **Status:** done ([spike report](r-009-github-publish-spike.md))
 - **Objective:** Identify what must change before making the repository public and recommend an OCR setup that someone cloning it can use without the maintainer's Google Vision key.
