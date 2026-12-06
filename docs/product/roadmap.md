@@ -11,7 +11,7 @@
 ## Active items
 
 ### R-010 — Publish Scan & Split repository on GitHub
-- **Status:** todo
+- **Status:** done
 - **Priority:** unset
 - **Objective:** Prepare and publish Scan & Split as a clean, professional, PM-built public GitHub repository.
 - **Acceptance:**
