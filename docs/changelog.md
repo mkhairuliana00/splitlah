@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-06 — Estimate diner count from receipt (R-013)
+- **What:** Added `estimateDinerCount` in `src/lib/diner-estimator.ts` with unit tests in `src/lib/diner-estimator.test.ts`, and wired it into `usePeople` and `scan-split-app.tsx` to pre-fill the people count after scanning.
+- **Why:** Save diners from manually adding people when splitting a group receipt.
+- **Links:** `docs/product/roadmap.md` (R-013)
+
 ## 2026-12-06 — Polish mobile capture, onboarding, and Splitlah branding
 - **What:** Added a **Take Photo** (`capture="environment"`) camera button in `src/components/scan.tsx`, fixed **Try Sample Receipt** to auto-load the sample receipt, added **Start New Bill** reset and OpenGraph metadata, and added `src/app/icon.svg` for Splitlah.
 - **Why:** Improve mobile receipt capture, first-time onboarding, and public portfolio presentation.
