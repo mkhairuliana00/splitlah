@@ -22,7 +22,7 @@
   - Switch the GitHub repository visibility to public and confirm a fresh clone builds and runs local OCR without a `GOOGLE_VISION_API_KEY`.
 
 ### R-011 — Spike: design improvements for the app
-- **Status:** todo
+- **Status:** done ([spike report](r-011-design-spike.md))
 - **Priority:** unset
 - **Objective:** Explore visual, layout, and UX improvements for Scan & Split across desktop and mobile flows.
 - **Acceptance:**
@@ -30,7 +30,7 @@
   - Deliver a short spike report with prioritized design recommendations and any trade-offs.
 
 ### R-012 — Spike: evaluate making Scan & Split a mobile app
-- **Status:** todo
+- **Status:** done ([spike report](r-012-mobile-app-spike.md))
 - **Priority:** unset
 - **Objective:** Evaluate options for packaging or building Scan & Split as a mobile app (e.g., PWA, Capacitor, or React Native).
 - **Acceptance:**

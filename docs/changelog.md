@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-06 — Design & mobile app evaluation spikes (R-011, R-012)
+- **What:** Completed `docs/product/r-011-design-spike.md` (prioritized UI/UX recommendations across desktop and mobile) and `docs/product/r-012-mobile-app-spike.md` (PWA vs. Capacitor vs. React Native comparison, recommending PWA first).
+- **Why:** Establish clear, prioritized next steps for visual polish and mobile distribution.
+- **Links:** `docs/product/roadmap.md` (R-011, R-012), `docs/product/r-011-design-spike.md`, `docs/product/r-012-mobile-app-spike.md`
+
 ## 2026-12-06 — Estimate diner count from receipt (R-013)
 - **What:** Added `estimateDinerCount` in `src/lib/diner-estimator.ts` with unit tests in `src/lib/diner-estimator.test.ts`, and wired it into `usePeople` and `scan-split-app.tsx` to pre-fill the people count after scanning.
 - **Why:** Save diners from manually adding people when splitting a group receipt.
