@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-06 — Polish mobile capture, onboarding, and Splitlah branding
+- **What:** Added a **Take Photo** (`capture="environment"`) camera button in `src/components/scan.tsx`, fixed **Try Sample Receipt** to auto-load the sample receipt, added **Start New Bill** reset and OpenGraph metadata, and added `src/app/icon.svg` for Splitlah.
+- **Why:** Improve mobile receipt capture, first-time onboarding, and public portfolio presentation.
+- **Links:** `docs/product/roadmap.md` (R-010)
+
 ## 2026-12-05 — Add unit tests and project structure audit (R-010)
 - **What:** Added colocated unit tests for `parseReceiptData` in `src/lib/receipt-parser.test.ts` using `node:test`, added `"test"` script to `package.json`, enabled `allowImportingTsExtensions` in `tsconfig.json`, and documented the project/docs structure audit in `docs/product/r-010-project-structure-audit.md`.
 - **Why:** Establish automated parser verification and prepare the repository structure for public GitHub release.
