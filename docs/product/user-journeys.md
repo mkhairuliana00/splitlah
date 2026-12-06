@@ -1,35 +1,89 @@
-# Splitlah — User Journeys
+# Scan & Split — User Journeys
 
-> Product management artefact documenting the core end-to-end user flows in Splitlah.
+> Current branch behavior reviewed against the implementation on 2026-12-07. The interface uses “Scan → Split”; Splitlah remains in some app metadata. Outstanding product work lives in the [roadmap](roadmap.md).
 
-## 1. First-Time User (Try Sample Receipt)
-**Goal:** Understand how Splitlah works in under 30 seconds without having a receipt on hand.
-1. User lands on the empty state and taps **Try Sample Receipt**.
-2. The scan view opens and automatically loads the built-in sample receipt (`SAMPLE_RECEIPTS[0]`), hiding the **Take Photo** button.
-3. Receipt items, extra charges (SST, rounding), and an estimated diner count (`estimateDinerCount`) are pre-filled.
-4. User taps people chips to assign items, reviews the per-person breakdown, and copies the shareable summary.
+The flow is **start → scan → assign/review → share**. Manual entry skips scanning. Everything stays in memory for the current page session; refreshing loses the bill. Amounts use the shared currency formatter in [`src/lib/utils.ts`](../../src/lib/utils.ts), with currency defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
+
+## 1. First-Time User (Try a Sample Receipt)
+
+**Goal:** Explore splitting a bill without having a receipt ready.
+
+1. User lands on a focused start screen with **Scan a receipt**, **Try a sample receipt**, and **Or enter items manually**.
+2. **Try a sample receipt** opens the scan screen, loads the built-in sample image, and starts OCR automatically. This is a real scan, so extraction time and results depend on the OCR engine.
+3. On completion, the review workspace shows parsed items and charges, plus a pre-filled people list when items were found. **We guessed N people. Adjust?** invites the user to rename, add, or remove diners; the estimate has already been applied.
+4. User follows the shared assignment, reconciliation, and sharing journeys below.
 
 ## 2. Mobile Diner at a Restaurant (Take Photo)
-**Goal:** Snap a photo of a paper receipt at the table and split the bill immediately.
-1. User opens Splitlah on a mobile browser and taps **Start Scan**.
-2. User taps **Take Photo** (`capture="environment"`), which opens the rear camera directly.
-3. Splitlah runs Cloud OCR (`/api/ocr` via Google Vision) with automatic local Tesseract.js fallback if needed.
-4. Parsed items, extra charges, and estimated diner count populate the bill.
-5. User renames `Person 1..N` if desired, assigns shared/individual dishes, and shares each person's total.
 
-## 3. Desktop / Saved Image User (Choose File)
-**Goal:** Split a bill from a receipt photo already saved on a phone or computer.
-1. User taps **Start Scan** → **Choose File** and selects a receipt image.
-2. OCR extracts line items and charges; user reviews or edits any misread item names/prices.
-3. User assigns items to diners, adjusts tax/service charge toggles if needed, and copies the settlement summary.
+**Goal:** Photograph a paper receipt at the table and split it immediately.
 
-## 4. Manual Entry (Start Without Receipt)
-**Goal:** Split a bill when there is no paper receipt or OCR is not needed.
-1. User taps **Start without receipt** on the home screen.
-2. A blank item row is added immediately.
-3. User enters items, prices, extra charges, and people, then assigns and shares the split.
+1. User taps **Scan a receipt**, then **Take photo** on the narrow-screen layout. The file input requests the rear camera; the browser/device controls the capture experience.
+2. Before selecting an image, user can expand **Scan settings** to choose **High Accuracy (Google Vision)** or **Offline (Tesseract)**. Cloud is the default; if the preferred engine fails, the app tries the other engine. Selecting local OCR therefore does not guarantee that the receipt will stay on-device after a failure.
+3. Selecting the photo starts OCR automatically. The screen shows a receipt preview, progress, and **Cancel**; **Back** also returns to the preceding stage. These navigation controls do not abort an OCR request already running.
+4. A successful scan opens the review workspace with items, charges, receipt details, and an estimated people list. User corrects the result and follows journeys 5–7.
 
-## 5. Starting Another Bill (Reset)
-**Goal:** Clear the current in-memory bill and start fresh.
-1. User taps **Start New Bill** in the header.
-2. Items, assignments, extra charges, and scan state are cleared, and the people list resets to 2 default diners.
+## 3. Saved Receipt Image (Choose from Files)
+
+**Goal:** Split a bill from an image saved on a phone or computer.
+
+1. User taps **Scan a receipt** → **Choose from files** and selects an image. The mobile camera action is hidden at wider screen sizes.
+2. OCR starts immediately; there is no separate scan-submit step. The engine settings and fallback behavior are the same as journey 2.
+3. In the workspace, user expands **Receipt details** to correct merchant/date/receipt totals, or edits misread item names/prices before assigning them.
+4. On desktop, **Who owes what** and sharing actions appear in the right column. Mobile and tablet layouts use a fixed bottom totals strip with **Review & share**.
+
+## 4. Manual Entry (Enter Items Manually)
+
+**Goal:** Split a bill without using OCR.
+
+1. User taps **Or enter items manually** on the start screen, or **Enter items manually** on the idle scan screen.
+2. The workspace opens with a blank item row and the initial two default diners; no diner estimate is shown.
+3. User edits the item name/price, adds more items, and adjusts the people list. Expand the charges summary to add percentage charges or edit their labels/rates; amounts are calculated from the item subtotal and are read-only.
+4. User assigns items and shares the split using the same flow as a scanned bill. Without a positive receipt total, reconciliation shows the computed equation without claiming a receipt match.
+
+## 5. Assign Individual and Shared Items
+
+**Goal:** Allocate every item and see each person's running total.
+
+1. In **Items View**, user taps a person's chip on an item to assign it; tapping again removes that person. Selecting multiple people splits that item's price equally. **All** assigns the item to everyone.
+2. Unassigned items have amber emphasis, and a counter shows how many remain. **Split unassigned equally** assigns only the remaining items to everyone, preserving existing assignments. Completing assignment briefly shows **All items assigned**.
+3. User opens an item's **Edit** controls to change its name/price or delete it. Alternatively, **People View** lets the user **Edit** a person's item checkboxes, then **Save** or **Cancel** those draft selections.
+4. Per-person totals update live in the mobile bottom strip or desktop **Who owes what** panel. Extra charges are distributed in proportion to each person's assigned item subtotal.
+5. User checks the assignment count before sharing. Sharing remains available with unassigned items; those items are omitted from per-person totals, so the group must finish assignment to allocate the full bill.
+
+## 6. Review Charges and Reconcile the Receipt
+
+**Goal:** Understand differences between the calculated bill and the printed total.
+
+1. User checks the equation showing items + charges = computed total. With a positive receipt total, the banner indicates a match or displays both differing totals.
+2. **Fix charges** expands and scrolls to the charges editor. Charges are otherwise collapsed to one summary row. Suspected duplicate labels produce a hint for review; the app does not remove them automatically.
+3. User edits charge labels/rates, adds or deletes charges, and checks item prices and receipt details as needed. Positive percentage charges are calculated against the item subtotal; tax-on-service compounding is not supported.
+4. If the user chooses **Use receipt total**, the app adds or replaces a fixed **Adjustment** charge for the difference. This aligns the computed amount with the receipt without correcting the underlying OCR or charge interpretation. Later item/charge edits may require another adjustment.
+5. User checks that all items are assigned before reviewing each person's final total.
+
+## 7. Review and Share the Split
+
+**Goal:** Send the group its settlement breakdown.
+
+1. User taps **Review & share** or **3 Share**. The share surface opens as a bottom sheet on mobile and a centered dialog on desktop. Closing it returns to the editable workspace.
+2. User reviews per-person totals, expands a person's row to see item names, and checks the overall total against the receipt when available.
+3. **Preview message** reveals a compact name-and-total summary. **Copy text** copies the generated message, while **WhatsApp** opens a pre-filled message for the user to send. Merchant/date are included when available.
+4. The actual copied/WhatsApp format follows the selected detailed receipt view: itemized per person by default, consolidated totals, or original receipt with assignment status. These views are under **Detailed receipts** on mobile and in the right column on desktop; desktop also offers direct WhatsApp/Copy actions.
+
+**Current gap:** The preview always uses the compact format, so it can differ from Copy/WhatsApp output. This remains open under [R-014](roadmap.md#r-014--uiux-design-revamp-desktop--mobile-web).
+
+## 8. Recover from an Unsuccessful Scan
+
+**Goal:** Continue when OCR fails or produces no usable items.
+
+1. If both OCR engines fail, the scan screen shows an error. User can choose/change the file, go back, or enter items manually while the screen is idle.
+2. If OCR completes but parsing finds no items, the app opens the workspace with an error. **Show raw OCR text** lets the user inspect and select returned text; if there is none, the app says so.
+3. User can add items manually or choose **1 Scan** / **Menu → New scan** to try another image. Returning from scanning before completion preserves the existing workspace; a completed scan replaces items/charges, clears assignments, and resets the people list to a new estimate when items are found.
+
+## 9. Start Another Bill (Reset)
+
+**Goal:** Clear the current bill and start fresh.
+
+1. In the workspace, user opens **Menu → Start new bill**.
+2. When a bill exists, a confirmation warns that the current split will be lost. Cancelling keeps it intact.
+3. Confirming clears receipt data, items, assignments, charges, and scan status; resets the people list to two default diners; and returns to the start screen.
+4. The app requests a browser leave/reload warning when the bill has content and assignments. This does not save the bill; refresh still loses in-memory state.
