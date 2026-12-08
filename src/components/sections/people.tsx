@@ -27,8 +27,8 @@ export function PeopleSection({
   return (
     <section className={CARD_CLASS}>
       <h2 className="text-lg font-semibold text-slate-900">People</h2>
-      <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 gap-2">
           <input
             type="text"
             value={newPersonName}
@@ -39,15 +39,15 @@ export function PeopleSection({
           <button
             type="button"
             onClick={onAddPerson}
-            className={BTN_PRIMARY}
+            className={`${BTN_PRIMARY} shrink-0 whitespace-nowrap`}
           >
             Add Person
           </button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
           {people.map((person) => (
-            <div key={person.id} className="flex items-center gap-2">
-              <span className="text-2xl">{person.emoji}</span>
+            <div key={person.id} className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 text-2xl">{person.emoji}</span>
               <input
                 type="text"
                 value={person.name}
@@ -57,7 +57,7 @@ export function PeopleSection({
               <button
                 type="button"
                 onClick={() => onDeletePerson(person.id)}
-                className={BTN_DANGER}
+                className={`${BTN_DANGER} shrink-0`}
               >
                 Delete
               </button>

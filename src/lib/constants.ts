@@ -12,11 +12,11 @@ export const NICE_EMOJIS = ["🙂", "😊", "🌟", "🌸", "🍀", "🐱", "�
 
 /** Standard text input styling (16px on mobile to avoid iOS zoom). */
 export const INPUT_CLASS =
-  "w-full rounded-md border border-slate-300 px-2 py-2 text-base text-slate-900 outline-none ring-teal-300 focus:ring-2";
+  "w-full min-w-0 rounded-md border border-slate-300 px-2 py-2 text-base text-slate-900 outline-none ring-teal-300 focus:ring-2";
 
 /** Bolder text input for item names. */
 export const INPUT_ITEM_CLASS =
-  "w-full rounded-md border border-slate-300 px-2 py-2 text-base font-medium text-slate-900 outline-none ring-teal-300 focus:ring-2";
+  "w-full min-w-0 rounded-md border border-slate-300 px-2 py-2 text-base font-medium text-slate-900 outline-none ring-teal-300 focus:ring-2";
 
 /** Primary brand button. */
 export const BTN_PRIMARY =
@@ -44,4 +44,4 @@ export const BTN_SPLIT_LG =
 
 /** Rounded card container. */
 export const CARD_CLASS =
-  "rounded-lg border border-slate-200 bg-white p-4 space-y-3";
+  "min-w-0 rounded-lg border border-slate-200 bg-white p-4 space-y-3";

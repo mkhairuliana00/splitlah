@@ -74,17 +74,17 @@ export function ExtraChargesSection({
       <button
         type="button"
         onClick={onToggleExpanded}
-        className="flex w-full items-center justify-between gap-3 text-left"
+        className="flex w-full min-w-0 items-center justify-between gap-3 text-left"
         aria-expanded={expanded}
       >
-        <span className="text-lg font-semibold text-slate-900">
+        <span className="shrink-0 text-lg font-semibold text-slate-900">
           {expanded ? "▼" : "▶"} Charges{" "}
           <span className="font-normal tabular-nums text-slate-600">
             {formatCurrency(extraChargesTotal)}
           </span>
         </span>
         {!expanded ? (
-          <span className="truncate text-sm text-slate-500">{summaryLabel}</span>
+          <span className="min-w-0 truncate text-sm text-slate-500">{summaryLabel}</span>
         ) : null}
       </button>
 

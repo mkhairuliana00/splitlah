@@ -255,7 +255,7 @@ export default function Scan({
             Tip: flat surface, good light, whole receipt in frame.
           </p>
           {uploadedImage ? (
-            <p className="text-sm text-slate-700">
+            <p className="break-words text-sm text-slate-700">
               Selected: <span className="font-medium">{uploadedImage.name}</span>
             </p>
           ) : null}

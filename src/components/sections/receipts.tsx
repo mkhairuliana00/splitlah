@@ -49,13 +49,13 @@ export function ReceiptsSection({
   );
 
   return (
-    <section className="space-y-3 rounded-xl border border-slate-200 p-4">
+    <section className="min-w-0 space-y-3 rounded-xl border border-slate-200 p-4">
       <h2 className="text-lg font-semibold text-slate-900">
         Personalized Receipts
       </h2>
 
       {/* Toggle between view modes */}
-      <div className="flex gap-1 overflow-x-auto rounded-md bg-slate-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-full min-w-0 gap-1 overflow-x-auto rounded-md bg-slate-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => onSetReceiptViewMode("receipts")}
@@ -116,17 +116,17 @@ export function ReceiptsSection({
 
       {/* Per-person receipts view */}
       {receiptViewMode === "receipts" && (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid min-w-0 gap-3 md:grid-cols-2">
           {perPersonSummary.map((entry) => (
-            <article key={entry.person.id} className="rounded-lg bg-slate-50 p-3">
-              <h3 className="font-semibold text-slate-900">
+            <article key={entry.person.id} className="min-w-0 rounded-lg bg-slate-50 p-3">
+              <h3 className="truncate font-semibold text-slate-900">
                 {entry.person.emoji} {entry.person.name}
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-slate-700">
                 {entry.items.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-2">
-                    <span className="truncate">{item.name}</span>
-                    <span className="tabular-nums">
+                  <li key={item.id} className="flex min-w-0 justify-between gap-2">
+                    <span className="min-w-0 truncate">{item.name}</span>
+                    <span className="shrink-0 tabular-nums">
                       {formatCurrency(toPriceNumber(item.price))}
                     </span>
                   </li>
@@ -151,34 +151,34 @@ export function ReceiptsSection({
 
       {/* Consolidated list view */}
       {receiptViewMode === "consolidated" && (
-        <div className="rounded-lg border border-slate-200 bg-white">
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white">
           <div className="divide-y divide-slate-200">
             {perPersonSummary.map((entry) => (
               <div
                 key={entry.person.id}
-                className="flex items-center justify-between px-4 py-3 text-sm"
+                className="flex min-w-0 items-center justify-between gap-2 px-4 py-3 text-sm"
               >
-                <span className="font-medium text-slate-900">
+                <span className="min-w-0 truncate font-medium text-slate-900">
                   {entry.person.emoji} {entry.person.name}
                 </span>
-                <span className="text-slate-700 tabular-nums">
+                <span className="shrink-0 text-slate-700 tabular-nums">
                   {formatCurrency(entry.total)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
+          <div className="flex items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 text-sm font-bold text-slate-900">
             <span>Total</span>
-            <span className="tabular-nums">{formatCurrency(consolidatedGrandTotal)}</span>
+            <span className="shrink-0 tabular-nums">{formatCurrency(consolidatedGrandTotal)}</span>
           </div>
         </div>
       )}
 
       {/* Original receipt view */}
       {receiptViewMode === "original" && (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
           <div className="mb-4 text-center">
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="break-words text-lg font-bold text-slate-900">
               {receiptSummary.restaurantName !== "-"
                 ? receiptSummary.restaurantName
                 : "-"}
@@ -200,7 +200,7 @@ export function ReceiptsSection({
                   <p className="truncate font-medium text-slate-900">{row.name}</p>
                   <p className="text-xs">{row.status}</p>
                 </div>
-                <span className="ml-4 whitespace-nowrap font-medium text-slate-900 tabular-nums">
+                <span className="ml-4 shrink-0 whitespace-nowrap font-medium text-slate-900 tabular-nums">
                   {formatCurrency(row.originalPrice)}
                 </span>
               </div>

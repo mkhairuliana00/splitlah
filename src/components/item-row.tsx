@@ -160,7 +160,7 @@ export function ItemRow({
 
   return (
     <div
-      className={`min-h-16 space-y-2 rounded-lg border border-slate-200 bg-white p-3 ${borderClass}`}
+      className={`min-h-16 min-w-0 space-y-2 rounded-lg border border-slate-200 bg-white p-3 ${borderClass}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
@@ -187,9 +187,9 @@ export function ItemRow({
             <button
               type="button"
               onClick={onStartEdit}
-              className="flex w-full items-baseline justify-between gap-3 text-left"
+              className="flex w-full min-w-0 items-baseline justify-between gap-3 text-left"
             >
-              <span className="truncate font-medium text-slate-900">{item.name}</span>
+              <span className="min-w-0 truncate font-medium text-slate-900">{item.name}</span>
               <span className="shrink-0 tabular-nums text-slate-900">
                 {formatCurrency(toPriceNumber(item.price))}
               </span>

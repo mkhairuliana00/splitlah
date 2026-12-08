@@ -204,7 +204,7 @@ export default function ScanSplitApp() {
     <main className="min-h-[100dvh] bg-slate-50 pb-28 lg:pb-8">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-start justify-between gap-3 px-4 py-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-bold text-slate-900">{title}</h1>
             {receiptHooks.receiptSummary.date &&
             receiptHooks.receiptSummary.date !== "-" ? (
@@ -222,7 +222,7 @@ export default function ScanSplitApp() {
               </button>
             </nav>
           </div>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               aria-haspopup="menu"
@@ -263,8 +263,8 @@ export default function ScanSplitApp() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.9fr)]">
-        <div className="space-y-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.9fr)]">
+        <div className="min-w-0 space-y-4">
           <ReconciliationBanner
             itemsSubtotal={billSummary.itemsSubtotal}
             extraChargesTotal={billSummary.extraChargesTotal}
@@ -305,7 +305,7 @@ export default function ScanSplitApp() {
             </div>
           ) : null}
 
-          <details className="rounded-lg border border-slate-200 bg-white p-3">
+          <details className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
             <summary className="cursor-pointer text-sm font-semibold text-slate-800">
               Receipt details
             </summary>
@@ -319,7 +319,7 @@ export default function ScanSplitApp() {
             </div>
           </details>
 
-          <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+          <div className="min-w-0 space-y-2 rounded-lg border border-slate-200 bg-white p-3">
             {estimatedDiners ? (
               <p className="text-sm text-slate-600">
                 We guessed {estimatedDiners} people. Adjust?
@@ -369,7 +369,7 @@ export default function ScanSplitApp() {
             onCancelPeopleEdit={assignHooks.cancelPeopleEdit}
           />
 
-          <div ref={chargesSectionRef}>
+          <div ref={chargesSectionRef} className="min-w-0">
             <ExtraChargesSection
               extraCharges={extraHooks.extraCharges}
               itemsSubtotal={billSummary.itemsSubtotal}
@@ -383,7 +383,7 @@ export default function ScanSplitApp() {
             />
           </div>
 
-          <details className="rounded-lg border border-slate-200 bg-white p-3 lg:hidden">
+          <details className="min-w-0 rounded-lg border border-slate-200 bg-white p-3 lg:hidden">
             <summary className="cursor-pointer text-sm font-semibold text-slate-800">
               Detailed receipts
             </summary>
@@ -409,7 +409,7 @@ export default function ScanSplitApp() {
           </p>
         </div>
 
-        <div className="hidden space-y-4 lg:block">
+        <div className="hidden min-w-0 space-y-4 lg:block">
           <SettlementBar
             variant="desktop"
             perPersonSummary={billSummary.perPersonSummary}

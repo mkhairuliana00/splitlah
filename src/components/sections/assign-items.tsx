@@ -221,14 +221,14 @@ export function AssignItemsSection({
             return (
               <div
                 key={person.id}
-                className="rounded-lg border border-slate-200 bg-white p-4"
+                className="min-w-0 rounded-lg border border-slate-200 bg-white p-4"
               >
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="min-w-0 truncate font-semibold text-slate-900">
                     {person.emoji} {person.name}
                   </h3>
                   {isEditing ? (
-                    <div className="flex gap-2">
+                    <div className="flex shrink-0 gap-2">
                       <button
                         type="button"
                         onClick={() => onSavePeopleEdit(person.id)}
@@ -248,7 +248,7 @@ export function AssignItemsSection({
                     <button
                       type="button"
                       onClick={() => onEnterPeopleEdit(person.id, items)}
-                      className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
+                      className="shrink-0 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
                     >
                       Edit
                     </button>
@@ -262,17 +262,17 @@ export function AssignItemsSection({
                     return (
                       <label
                         key={item.id}
-                        className="flex items-center gap-2 text-sm text-slate-700"
+                        className="flex min-w-0 items-center gap-2 text-sm text-slate-700"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           disabled={!isEditing}
                           onChange={() => onToggleDraftItem(person.id, item.id)}
-                          className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+                          className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600"
                         />
-                        <span className="flex-1 truncate">{item.name}</span>
-                        <span className="tabular-nums text-slate-500">
+                        <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                        <span className="shrink-0 tabular-nums text-slate-500">
                           {formatCurrency(toPriceNumber(item.price))}
                         </span>
                       </label>

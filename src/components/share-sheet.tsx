@@ -67,12 +67,12 @@ export function ShareSheet({
       >
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 lg:hidden" />
         <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2 id="share-sheet-title" className="text-lg font-semibold text-slate-900">
               Share the split
             </h2>
             {receiptSummary.restaurantName && receiptSummary.restaurantName !== "-" ? (
-              <p className="text-sm text-slate-500">
+              <p className="break-words text-sm text-slate-500">
                 {receiptSummary.restaurantName}
                 {receiptSummary.date && receiptSummary.date !== "-"
                   ? ` · ${receiptSummary.date}`
@@ -83,7 +83,7 @@ export function ShareSheet({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-100"
+            className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-slate-500 hover:bg-slate-100"
           >
             Close
           </button>
@@ -101,10 +101,10 @@ export function ShareSheet({
                   }
                   className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
                 >
-                  <span className="font-medium text-slate-900">
+                  <span className="min-w-0 truncate font-medium text-slate-900">
                     {entry.person.emoji} {entry.person.name}
                   </span>
-                  <span className="text-lg font-semibold tabular-nums text-slate-900">
+                  <span className="shrink-0 text-lg font-semibold tabular-nums text-slate-900">
                     {formatCurrency(entry.total)}
                   </span>
                 </button>
@@ -168,7 +168,7 @@ export function ShareSheet({
             {showPreview ? "Hide message preview" : "Preview message"}
           </button>
           {showPreview ? (
-            <pre className="whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-xs text-slate-700">
+            <pre className="whitespace-pre-wrap break-words rounded-md bg-slate-50 p-3 text-xs text-slate-700">
               {previewText}
             </pre>
           ) : null}
