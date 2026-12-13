@@ -49,10 +49,10 @@ User uploads image
 ## OCR Pipeline
 
 ### Cloud OCR (Google Vision)
-1. `scan.tsx` POSTs the image as `FormData` to `/api/ocr`.
-2. `route.ts` base64-encodes the image and calls Google Vision `DOCUMENT_TEXT_DETECTION`.
-3. Response includes full text + per-word bounding boxes.
-4. `sanitizeWords()` filters out words with invalid coordinates.
+1. `scan.tsx` calls `requestCloudOcr()` in `src/lib/ocr-client.ts`, which POSTs the image as `FormData` to `/api/ocr`.
+2. `route.ts` base64-encodes the image and makes one Google Vision `DOCUMENT_TEXT_DETECTION` request, with a 15-second upstream timeout.
+3. Success uses the shared `OcrResult` contract: text, word boxes, and actual engine (`google_vision` or `tesseract`). Errors use `OcrErrorResponse`: safe `error`, stable `errorCode`, and `retryable`, with a non-2xx status. HTTP errors and embedded per-image Google errors use the same classification policy in `src/lib/ocr-errors.ts`.
+4. `sanitizeWords()` in the client helper filters out words with invalid coordinates. Manual/reset parser input remains text/words only; it is not an OCR result.
 
 ### Local OCR (Tesseract.js)
 1. Dynamically imported — only loaded when local OCR is selected or as fallback.
@@ -61,7 +61,13 @@ User uploads image
 4. Word bounding boxes extracted from `result.data.words`.
 
 ### Fallback Strategy
-The preferred engine runs first. Only if it rejects does the fallback engine start. This avoids wasting resources running both in parallel.
+The preferred engine runs first; engines do not run in parallel. The client makes at most three cloud attempts, waiting 500 ms then 1,000 ms, with a 20-second timeout per attempt. Retryable failures include rate limits, upstream server errors, network failures and timeouts. Structured configuration/authentication failures override the HTTP status: missing/invalid keys, disabled API/billing, and permission/authentication errors stop immediately, show an actionable error and warning, and never trigger automatic Tesseract fallback. Other deterministic request errors also stop without retry/fallback.
+
+After cloud-preferred transient failures exhaust the budget, Tesseract runs once. Explicitly selected local OCR still falls back to cloud if local fails; that cloud call uses the same bounded policy and never loops back to local. Selecting local therefore does not guarantee the image stays on-device. Parsing/callback failures after OCR success do not retry OCR or trigger fallback.
+
+### Session health and alerts
+
+`useOcrHealth` lives in the composition root above the conditional Scan mount. Each cloud-preferred scan that exhausts retries increments the consecutive fallback count once, before Tesseract starts, even if local OCR then fails. The third such scan raises a persistent in-app warning and one structured `ocr_incident` error. Configuration/authentication errors raise a warning immediately. Local/manual scans, navigation, and starting another bill do not clear monitoring; any cloud OCR success clears the count/warning, and refresh resets all session state. Alerts and counters are per page session only, with structured console logs and no external notification service.
 
 ## Parsing Strategy
 
@@ -105,11 +111,12 @@ page.tsx (server)
 | `extraCharges` | `useExtraCharges` | ExtraCharges, Receipts |
 | `perPersonSummary`, totals, `originalReceiptRows` | `useBillSummary` | Receipts, share text |
 | `copyToast` | `useShare` | Receipts |
+| Consecutive cloud fallbacks, incident flag, OCR warning | `useOcrHealth` | All app stages |
 | `scanView`, `scanError`, `receiptViewMode` | `ScanSplitApp` (local) | Scan, Receipts |
 
 ## Key Design Decisions
 
-- **No state management library** — 6 focused hooks are sufficient for this app's scope.
+- **No state management library** — focused React hooks manage this app's state.
 - **No persistence** — refreshing resets everything. This is intentional.
 - **Currency is hardcoded MYR** — via the `CURRENCY` constant. Changing it requires updating that constant and share text format strings.
 - **Desktop/mobile are separate render blocks** — not CSS-hidden duplicates. Each section renders both a `hidden md:block` and a `md:hidden` variant.

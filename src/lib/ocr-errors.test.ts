@@ -11,6 +11,26 @@ import {
 } from "./ocr-errors.ts";
 
 describe("classifyUpstreamHttpFailure", () => {
+  it("honors structured configuration reasons even without provider messages", () => {
+    for (const [reason, code] of [
+      ["SERVICE_DISABLED", "API_DISABLED"],
+      ["API_KEY_INVALID", "INVALID_API_KEY"],
+      ["API_KEY_EXPIRED", "INVALID_API_KEY"],
+      ["API_KEY_SERVICE_BLOCKED", "PERMISSION_DENIED"],
+      ["BILLING_DISABLED", "BILLING_DISABLED"],
+    ]) {
+      const result = classifyUpstreamHttpFailure(503, { reason });
+      assert.equal(result.errorCode, code);
+      assert.equal(result.retryable, false);
+    }
+  });
+
+  it("does not retry a deterministic provider rejection wrapped in 5xx", () => {
+    const result = classifyUpstreamHttpFailure(502, { providerStatus: "INVALID_ARGUMENT" });
+    assert.equal(result.errorCode, "INVALID_ARGUMENT");
+    assert.equal(result.retryable, false);
+  });
+
   it("treats 401 as a non-retryable authentication failure", () => {
     const failure = classifyUpstreamHttpFailure(401);
     assert.equal(failure.errorCode, "HTTP_401");

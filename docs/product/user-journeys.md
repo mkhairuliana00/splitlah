@@ -1,6 +1,6 @@
 # Scan & Split — User Journeys
 
-> Current branch behavior reviewed against the implementation on 2026-12-07. The interface uses “Scan → Split”; Splitlah remains in some app metadata. Outstanding product work lives in the [roadmap](roadmap.md).
+> Current branch behavior reviewed against the implementation on 2026-12-14. The interface uses “Scan → Split”; Splitlah remains in some app metadata. Outstanding product work lives in the [roadmap](roadmap.md).
 
 The flow is **start → scan → assign/review → share**. Manual entry skips scanning. Everything stays in memory for the current page session; refreshing loses the bill. Amounts use the shared currency formatter in [`src/lib/utils.ts`](../../src/lib/utils.ts), with currency defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
 
@@ -18,7 +18,7 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 **Goal:** Photograph a paper receipt at the table and split it immediately.
 
 1. User taps **Scan a receipt**, then **Take photo** on the narrow-screen layout. The file input requests the rear camera; the browser/device controls the capture experience.
-2. Before selecting an image, user can expand **Scan settings** to choose **High Accuracy (Google Vision)** or **Offline (Tesseract)**. Cloud is the default; if the preferred engine fails, the app tries the other engine. Selecting local OCR therefore does not guarantee that the receipt will stay on-device after a failure.
+2. Before selecting an image, user can expand **Scan settings** to choose **High Accuracy (Google Vision)** or **Offline (Tesseract)**. Cloud is the default. Temporary cloud failures are retried before local fallback; configuration/authentication errors stop with an actionable warning, letting the user explicitly select local OCR. A failed explicitly selected local scan still tries cloud, so selecting local does not guarantee the receipt stays on-device. See the [OCR policy](../architecture.md#fallback-strategy).
 3. Selecting the photo starts OCR automatically. The screen shows a receipt preview, progress, and **Cancel**; **Back** also returns to the preceding stage. These navigation controls do not abort an OCR request already running.
 4. A successful scan opens the review workspace with items, charges, receipt details, and an estimated people list. User corrects the result and follows journeys 5–7.
 
@@ -73,9 +73,10 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 
 **Goal:** Continue when OCR fails or produces no usable items.
 
-1. If both OCR engines fail, the scan screen shows an error. User can choose/change the file, go back, or enter items manually while the screen is idle.
+1. If cloud rejects configuration/credentials or a deterministic request, scanning stops with an error and no automatic local fallback. After temporary cloud failures exhaust retries, local OCR is tried; if both fail, the scan screen shows an error. User can change the file, explicitly select local mode, go back, or enter items manually while the screen is idle.
 2. If OCR completes but parsing finds no items, the app opens the workspace with an error. **Show raw OCR text** lets the user inspect and select returned text; if there is none, the app says so.
 3. User can add items manually or choose **1 Scan** / **Menu → New scan** to try another image. Returning from scanning before completion preserves the existing workspace; a completed scan replaces items/charges, clears assignments, and resets the people list to a new estimate when items are found.
+4. A session warning signals repeated cloud degradation or an immediate configuration problem. It stays visible across scan/review/manual/reset navigation until cloud OCR succeeds or the page refreshes; local OCR remains available. See [session health](../architecture.md#session-health-and-alerts) for the incident threshold and counting rules.
 
 ## 9. Start Another Bill (Reset)
 

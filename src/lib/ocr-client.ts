@@ -30,6 +30,10 @@ export const CLOUD_OCR_ENDPOINT = "/api/ocr";
 /** Codes that describe a configuration, credential or permission problem. */
 const CLOUD_CONFIGURATION_CODES = new Set([
   "MISSING_API_KEY",
+  "INVALID_API_KEY",
+  "API_DISABLED",
+  "HTTP_401",
+  "HTTP_403",
   "UNAUTHENTICATED",
   "PERMISSION_DENIED",
   "BILLING_DISABLED",
@@ -210,6 +214,9 @@ async function attemptCloudOcr(
       signal: controller.signal,
     });
     const body = await readJsonBody(response);
+    if (controller.signal.aborted) {
+      throw new DOMException("Cloud OCR timed out.", "AbortError");
+    }
 
     if (!response.ok) {
       throw new OcrCloudError({ ...classifyFailure(response.status, body), attempts: 1 });
@@ -228,7 +235,9 @@ async function attemptCloudOcr(
 async function readJsonBody(response: Response): Promise<unknown> {
   try {
     return await response.json();
-  } catch {
+  } catch (error) {
+    // Body-stream transport failures must reach the retry/timeout classifier.
+    if (!(error instanceof SyntaxError)) throw error;
     return null;
   }
 }

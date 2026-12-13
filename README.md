@@ -11,7 +11,7 @@
 Splitting a group restaurant bill usually means passing a receipt around, squinting at line items, and manually calculating who owes what share of SST and service charge. **Scan & Split** turns a receipt photo into an interactive, item-by-item split in seconds—ready to share in a group chat.
 
 ### Key Product Decisions
-- **Dual-engine OCR (Cloud + Offline Fallback):** Uses Google Vision API for high-accuracy receipt scanning when configured, with an automatic client-side Tesseract.js fallback so the app still works without an API key or internet connection.
+- **Dual-engine OCR (Cloud + Local Fallback):** Uses Google Vision with bounded retries and conditional Tesseract.js fallback. Configuration errors are visible; local OCR can be selected explicitly without an API key. See the [OCR policy](./docs/architecture.md#fallback-strategy).
 - **Privacy-first, zero-persistence state:** Receipt data stays in browser memory only—no database, no user accounts, and no stored receipt history.
 - **Built for Malaysian / SEA receipts:** Recognizes SST (6%), service charge (10%), and rounding adjustments common on local POS receipts.
 
@@ -37,7 +37,7 @@ npm run dev
 
 - **Cloud OCR (optional):** Copy `.env.example` to `.env.local` and add your `GOOGLE_VISION_API_KEY`.
 - **Local OCR:** Works out of the box with no API key.
-- **Tests:** Run `npm test` to execute the receipt-parser unit tests (`node:test`).
+- **Verification:** See the [QA Pipeline](./docs/qa-pipeline.md) for automated checks and required manual flows.
 
 ---
 

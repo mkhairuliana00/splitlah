@@ -255,17 +255,25 @@ function parseGoogleResponse(raw: unknown): ParsedGoogleResponse {
   }
 
   const first = responses[0];
-  if (!first || typeof first !== "object") {
+  if (!first || typeof first !== "object" || Array.isArray(first)) {
     return { kind: "error", failure: classifyMalformedResponse() };
   }
 
   const imageError = (first as { error?: unknown }).error;
+  if (imageError !== undefined && (!imageError || typeof imageError !== "object" || Array.isArray(imageError))) {
+    return { kind: "error", failure: classifyMalformedResponse() };
+  }
   if (imageError && typeof imageError === "object") {
     const signals = readGoogleError({ error: imageError });
     return { kind: "error", failure: classifyEmbeddedImageFailure(signals) };
   }
 
-  const text = first.fullTextAnnotation?.text ?? "";
+  const annotation = first.fullTextAnnotation;
+  if (annotation !== undefined && (!annotation || typeof annotation !== "object" || Array.isArray(annotation) ||
+      (annotation.text !== undefined && typeof annotation.text !== "string"))) {
+    return { kind: "error", failure: classifyMalformedResponse() };
+  }
+  const text = annotation?.text ?? "";
   return { kind: "ok", text, payload };
 }
 

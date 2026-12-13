@@ -224,6 +224,16 @@ describe("POST /api/ocr", () => {
     assert.notEqual(body.text, "");
   });
 
+  it("rejects malformed response entries rather than fabricating empty text", async () => {
+    for (const entry of [[], { error: "unreadable" }, { fullTextAnnotation: { text: 123 } }]) {
+      stubFetch(() => jsonResponse({ responses: [entry] }));
+      const response = await POST(buildRequest());
+      const body = await response.json();
+      assert.equal(response.status, 502);
+      assert.equal(body.errorCode, "MALFORMED_RESPONSE");
+    }
+  });
+
   it("treats a network failure as retryable", async () => {
     stubFetch(() => {
       throw new TypeError("fetch failed");

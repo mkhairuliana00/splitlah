@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-14 — Harden OCR retries and fallback (R-001)
+- **What:** Integrated structured cloud errors, bounded transient retries, conditional local fallback, actual engine metadata, and session health warnings; corrected timeout/classification gaps during controller review.
+- **Why:** Configuration and authentication failures must be visible instead of silently returning local OCR output; repeated cloud degradation now raises a session incident.
+- **Links:** [OCR policy](architecture.md#ocr-pipeline), [integration review and verification](../reports/r-001-integration-2026-12-14.md), [recovery journey](product/user-journeys.md#8-recover-from-an-unsuccessful-scan)
+
 ## 2026-12-13 — Complete R-014 UI/UX revamp
 - **What:** Closed R-014 after the user confirmed the changes were merged, pushed, and validated on a real phone, including the remaining thumb-reach check.
 - **Why:** All remaining revamp checks are complete; removed the active backlog item and retired its temporary plan.
@@ -78,7 +83,7 @@ This log records completed development work. Versioned release history remains i
 
 ## Minor updates
 
-- 2026-12-13 — Prepared the R-001 implementation plan, controller checklist, and two AI coding prompts; recorded the accepted session-based monitoring scope. Runtime implementation is pending.
+- 2026-12-13 — Prepared the R-001 implementation plan, controller checklist, and two AI coding prompts; recorded the accepted session-based monitoring scope. Coordination documents were retired after verified integration on 2026-12-14.
 - 2026-12-07 — Updated the roadmap and user journeys against the UI revamp; removed completed backlog cards, clarified the remaining diner-estimate review proposal, and recorded the share-preview gap under R-014.
 - 2026-11-30 — Consolidated the product backlog into `docs/product/roadmap.md`.
 - 2026-11-30 — Added the project-specific product-management workflow and QA pipeline.

@@ -66,9 +66,8 @@ export function reduceOcrHealth(state: OcrHealthState, event: OcrHealthEvent): O
           kind: "incident",
           title: "Cloud OCR keeps failing",
           message:
-            `${consecutiveFallbacks} consecutive scans fell back to local OCR because the cloud ` +
-            "service could not be reached. Scanning still works, but the server's Google Vision " +
-            "setup needs a look.",
+            `${consecutiveFallbacks} consecutive scans needed local OCR after cloud retries failed. ` +
+            "Local OCR is still available. Check the Google Vision service and server setup.",
         },
       };
     }

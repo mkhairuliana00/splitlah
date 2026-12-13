@@ -7,6 +7,7 @@ import {
   OcrCloudError,
   requestCloudOcr,
   sanitizeWords,
+  isCloudConfigurationCode,
 } from "./ocr-client.ts";
 
 /** Builds a JSON response for the stubbed fetch. */
@@ -34,6 +35,34 @@ function sleepRecorder(): { sleep: (ms: number) => Promise<void>; delays: number
 }
 
 describe("requestCloudOcr", () => {
+  it("retries timeouts while reading the response body", async () => {
+    let calls = 0;
+    const fetchImpl = async (_input: RequestInfo | URL, init?: RequestInit) => {
+      calls += 1;
+      if (calls === 2) return jsonResponse({ text: "recovered", words: [] });
+      return {
+        ok: true,
+        json: () => new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+        }),
+      } as Response;
+    };
+    const events: string[] = [];
+    const result = await requestCloudOcr(receiptFile(), {
+      fetchImpl, attemptTimeoutMs: 20, sleepImpl: async () => {},
+      onAttempt: (event) => { if (event.code) events.push(event.code); },
+    });
+    assert.equal(calls, 2);
+    assert.deepEqual(events, ["TIMEOUT"]);
+    assert.equal(result.text, "recovered");
+  });
+
+  it("recognizes every server configuration code for actionable warnings", () => {
+    for (const code of ["INVALID_API_KEY", "API_DISABLED", "HTTP_401", "HTTP_403"]) {
+      assert.equal(isCloudConfigurationCode(code), true, code);
+    }
+  });
+
   it("returns the cloud result with the google_vision engine", async () => {
     const fetchImpl = async () =>
       jsonResponse({ text: "TOTAL 12.00", words: [{ text: "TOTAL", x0: 1, x1: 2, y0: 3, y1: 4 }] });

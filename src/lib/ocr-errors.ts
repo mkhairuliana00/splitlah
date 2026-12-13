@@ -146,6 +146,10 @@ export function classifyUpstreamHttpFailure(
   if (httpStatus === 401) return failure("HTTP_401", false, 401, "AuthError");
   if (httpStatus === 403) return failure("HTTP_403", false, 403, "AuthError");
 
+  if (DETERMINISTIC_PROVIDER_STATUSES.has(providerStatus)) {
+    return failure(providerStatus, false, httpStatus, "UpstreamRequestError");
+  }
+
   // 3. Transient provider statuses are retryable and keep the provider code.
   if (TRANSIENT_PROVIDER_STATUSES.has(providerStatus)) {
     return failure(providerStatus, true, httpStatus, "UpstreamTransientError");
@@ -217,13 +221,14 @@ function classifyConfigFailure(
   if (hasInvalidKeySignal(message, reason)) {
     return failure("INVALID_API_KEY", false, httpStatus, "ConfigError");
   }
-  if (hasApiDisabledSignal(message)) {
+  if (reason === "SERVICE_DISABLED" || reason === "API_DISABLED" || hasApiDisabledSignal(message)) {
     return failure("API_DISABLED", false, httpStatus, "ConfigError");
   }
-  if (providerStatus === "PERMISSION_DENIED") {
+  if (providerStatus === "PERMISSION_DENIED" || reason === "PERMISSION_DENIED" ||
+      /^API_KEY_.*_BLOCKED$/.test(reason)) {
     return failure("PERMISSION_DENIED", false, httpStatus, "AuthError");
   }
-  if (providerStatus === "UNAUTHENTICATED") {
+  if (providerStatus === "UNAUTHENTICATED" || reason === "UNAUTHENTICATED") {
     return failure("UNAUTHENTICATED", false, httpStatus, "AuthError");
   }
   return null;
@@ -259,6 +264,8 @@ function hasInvalidKeySignal(message: string, reason: string): boolean {
   if (
     normalizedReason === "KEYINVALID" ||
     normalizedReason === "APIKEYINVALID" ||
+    normalizedReason === "API_KEY_INVALID" ||
+    normalizedReason === "API_KEY_EXPIRED" ||
     normalizedReason === "SYSTEMPARAMETEREXCEPTION"
   ) {
     return true;
