@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import Scan, { type ScanResult } from "@/components/scan";
+import Scan from "@/components/scan";
 import { ReconciliationBanner } from "@/components/reconciliation-banner";
 import { SettlementBar } from "@/components/settlement-bar";
 import { ShareSheet } from "@/components/share-sheet";
@@ -22,7 +22,8 @@ import { useAssignments } from "@/hooks/use-assignments";
 import { useExtraCharges } from "@/hooks/use-extra-charges";
 import { useBillSummary } from "@/hooks/use-bill-summary";
 import { useShare } from "@/hooks/use-share";
-import type { ReceiptViewMode } from "@/lib/types";
+import { useOcrHealth } from "@/hooks/use-ocr-health";
+import type { OcrResult, ReceiptViewMode } from "@/lib/types";
 import { estimateDinerCount } from "@/lib/diner-estimator";
 import { formatCurrency, toPriceNumber } from "@/lib/utils";
 import { BTN_PRIMARY, INPUT_CLASS } from "@/lib/constants";
@@ -44,6 +45,9 @@ export default function ScanSplitApp() {
   const receiptHooks = useReceiptItems();
   const assignHooks = useAssignments();
   const shareHooks = useShare();
+  // Session monitoring lives above the conditional Scan mount, so it survives
+  // navigation, bill resets and repeated scans. A refresh clears it.
+  const ocrHealth = useOcrHealth();
   const itemsSubtotal = useMemo(
     () => receiptHooks.items.reduce((sum, item) => sum + toPriceNumber(item.price), 0),
     [receiptHooks.items],
@@ -73,7 +77,7 @@ export default function ScanSplitApp() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [hasBillContent, hasAssignments]);
 
-  async function handleScanComplete(scanResult: ScanResult) {
+  async function handleScanComplete(scanResult: OcrResult) {
     setScanError("");
     const { items, extraCharges, itemError, itemCount } =
       receiptHooks.handleScanComplete(scanResult);
@@ -138,6 +142,21 @@ export default function ScanSplitApp() {
       ? receiptHooks.receiptSummary.restaurantName
       : "Scan → Split";
 
+  // Persistent session warning, shown in every stage while the session is degraded.
+  const ocrWarning = ocrHealth.warning ? (
+    <div
+      role="alert"
+      className={
+        ocrHealth.warning.kind === "incident"
+          ? "rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+          : "rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+      }
+    >
+      <p className="font-semibold">{ocrHealth.warning.title}</p>
+      <p className="mt-1">{ocrHealth.warning.message}</p>
+    </div>
+  ) : null;
+
   if (stage === "empty") {
     return (
       <main className="mx-auto flex min-h-[100dvh] max-w-3xl flex-col justify-between bg-slate-50 px-4 py-6 lg:max-w-5xl lg:flex-row lg:items-center lg:gap-10 lg:px-8">
@@ -149,6 +168,7 @@ export default function ScanSplitApp() {
           <p className="max-w-md text-base text-slate-600">
             Snap the receipt. Tap who had what. Share the totals.
           </p>
+          {ocrWarning}
         </div>
         <div className="mt-10 space-y-3 lg:mt-0 lg:w-80">
           <button
@@ -187,6 +207,7 @@ export default function ScanSplitApp() {
     return (
       <main className="mx-auto max-w-3xl space-y-4 bg-slate-50 p-4">
         <p className="text-xs font-medium text-slate-500">1 / 3 Scan</p>
+        {ocrWarning}
         <Scan
           onScanComplete={handleScanComplete}
           onStartManual={handleStartManual}
@@ -195,6 +216,9 @@ export default function ScanSplitApp() {
             setAutoLoadSample(false);
             setStage(hasBillContent ? "review" : "empty");
           }}
+          onCloudFallback={ocrHealth.recordCloudFallback}
+          onCloudSuccess={ocrHealth.recordCloudSuccess}
+          onCloudError={ocrHealth.recordCloudError}
         />
       </main>
     );
@@ -265,6 +289,7 @@ export default function ScanSplitApp() {
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.9fr)]">
         <div className="min-w-0 space-y-4">
+          {ocrWarning}
           <ReconciliationBanner
             itemsSubtotal={billSummary.itemsSubtotal}
             extraChargesTotal={billSummary.extraChargesTotal}

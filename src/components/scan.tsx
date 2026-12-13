@@ -4,6 +4,12 @@
  * Handles receipt image upload, OCR mode selection, and orchestrates both
  * cloud (Google Vision) and local (Tesseract.js) OCR engines with automatic
  * fallback between them. Selecting a file auto-starts OCR.
+ *
+ * Policy (R-001):
+ * - Cloud calls use the bounded retry policy in `lib/ocr-client`.
+ * - Only an exhausted transient cloud failure falls back to local OCR.
+ * - A deterministic cloud failure surfaces immediately, without fallback.
+ * - Downstream callback errors stay outside the OCR retry and fallback path.
  */
 
 "use client";
@@ -11,23 +17,66 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { OCRWord } from "@/lib/receipt-parser";
+import type { OcrResult } from "@/lib/types";
+import {
+  describeCloudFailure,
+  isCloudConfigurationCode,
+  OcrCloudError,
+  requestCloudOcr,
+  sanitizeWords,
+  type CloudOcrAttemptEvent,
+  type OcrCloudFailure,
+} from "@/lib/ocr-client";
 
-/** Result returned after a successful OCR scan. */
+/**
+ * Parser input contract: raw OCR text plus word boxes.
+ *
+ * The receipt hook consumes text and words only. Engine metadata belongs to
+ * the OCR result (`OcrResult`); manual entry and bill reset are not OCR runs
+ * and must not carry an engine.
+ */
 export type ScanResult = {
   text: string;
   words: OCRWord[];
 };
 
+/** Details of a deterministic cloud failure, reported to the session monitor. */
+export type CloudFailureReport = {
+  kind: "configuration" | "error";
+  code: string;
+  message: string;
+};
+
+/** Callbacks the OCR flow reports to, owned by the composition root. */
+type OcrFlowCallbacks = {
+  /** Reports local OCR progress, 0 to 100. */
+  onProgress: (progress: number) => void;
+  /** Shows a status line under the scan panel. */
+  setStatus: (message: string) => void;
+  /** Called after every successful cloud OCR call. */
+  onCloudSuccess?: () => void;
+  /** Called when a cloud-preferred scan exhausts its retries and uses local OCR. */
+  onCloudFallback?: () => void;
+  /** Called when a cloud OCR call fails deterministically. */
+  onCloudError?: (report: CloudFailureReport) => void;
+};
+
 /** Props for the Scan component. */
 type ScanProps = {
   /** Callback invoked when OCR finishes successfully. */
-  onScanComplete: (result: ScanResult) => void;
+  onScanComplete: (result: OcrResult) => void | Promise<void>;
   /** Callback invoked when the user chooses to start manually without a receipt. */
   onStartManual?: () => void;
   /** Automatically load the first built-in sample receipt on mount. */
   autoLoadSample?: boolean;
   /** Optional cancel back to empty stage. */
   onCancel?: () => void;
+  /** Called when a cloud-preferred scan exhausts its retries and uses local OCR. */
+  onCloudFallback?: () => void;
+  /** Called after every successful cloud OCR call. */
+  onCloudSuccess?: () => void;
+  /** Called when a cloud OCR call fails deterministically. */
+  onCloudError?: (report: CloudFailureReport) => void;
 };
 
 /** Built-in sample receipts available for quick testing. */
@@ -44,6 +93,9 @@ export default function Scan({
   onStartManual,
   autoLoadSample,
   onCancel,
+  onCloudFallback,
+  onCloudSuccess,
+  onCloudError,
 }: ScanProps) {
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -60,72 +112,29 @@ export default function Scan({
     setScanProgress(0);
     setStatus("");
 
+    let result: OcrResult;
     try {
-      const preferredEngine = ocrMode === "cloud" ? "google_vision" : "tesseract";
-      const fallbackEngine = ocrMode === "cloud" ? "tesseract" : "google_vision";
-
-      const runPreferred = () =>
-        ocrMode === "cloud"
-          ? runCloudOcr(file)
-          : runLocalOcr(file, (progress) => setScanProgress(progress));
-
-      const runFallback = () =>
-        ocrMode === "cloud"
-          ? runLocalOcr(file, (progress) => setScanProgress(progress))
-          : runCloudOcr(file);
-
-      const preferredStart = performance.now();
-      try {
-        const result = await runPreferred();
-        logClientOcr({
-          engine: preferredEngine,
-          status: "ok",
-          fallback: false,
-          latencyMs: Math.round(performance.now() - preferredStart),
-        });
-        onScanComplete(result);
-      } catch (preferredError) {
-        const preferredMessage =
-          preferredError instanceof Error ? preferredError.message : "Preferred OCR failed.";
-        logClientOcr({
-          engine: preferredEngine,
-          status: "error",
-          fallback: false,
-          latencyMs: Math.round(performance.now() - preferredStart),
-          errorClass: preferredError instanceof Error ? preferredError.name : "Error",
-          errorCode: preferredMessage.slice(0, 80),
-        });
-
-        const fallbackStart = performance.now();
-        try {
-          const fallbackResult = await runFallback();
-          logClientOcr({
-            engine: fallbackEngine,
-            status: "ok",
-            fallback: true,
-            latencyMs: Math.round(performance.now() - fallbackStart),
-          });
-          setStatus(
-            `Fell back to ${ocrMode === "cloud" ? "local" : "cloud"} OCR: ${preferredMessage}`,
-          );
-          onScanComplete(fallbackResult);
-        } catch (fallbackError) {
-          logClientOcr({
-            engine: fallbackEngine,
-            status: "error",
-            fallback: true,
-            latencyMs: Math.round(performance.now() - fallbackStart),
-            errorClass: fallbackError instanceof Error ? fallbackError.name : "Error",
-            errorCode:
-              fallbackError instanceof Error
-                ? fallbackError.message.slice(0, 80)
-                : "Fallback OCR failed.",
-          });
-          throw fallbackError;
-        }
-      }
+      result = await runOcr(file, ocrMode, {
+        onProgress: setScanProgress,
+        setStatus,
+        onCloudSuccess,
+        onCloudFallback,
+        onCloudError,
+      });
     } catch (scanError) {
       setError(scanError instanceof Error ? scanError.message : "Failed to scan receipt.");
+      setIsScanning(false);
+      return;
+    }
+
+    // Downstream parsing and callback failures stay outside the OCR retry and
+    // fallback boundary: they must never trigger another OCR attempt. The
+    // callback is awaited so an async rejection is handled here too.
+    try {
+      await onScanComplete(result);
+    } catch (downstreamError) {
+      logDownstreamError(downstreamError);
+      setError("The receipt was read, but its items could not be prepared. Try scanning again.");
     } finally {
       setIsScanning(false);
     }
@@ -298,28 +307,151 @@ export default function Scan({
   );
 }
 
-async function runCloudOcr(file: File): Promise<ScanResult> {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch("/api/ocr", {
-    method: "POST",
-    body: formData,
-  });
-  const data = (await response.json()) as { text?: string; words?: OCRWord[]; error?: string };
-  if (!response.ok) {
-    throw new Error(data.error ?? "Cloud OCR failed.");
+/**
+ * Runs the preferred engine and applies the fallback policy.
+ *
+ * @returns The OCR result including the engine that produced it.
+ */
+async function runOcr(
+  file: File,
+  ocrMode: "cloud" | "local",
+  callbacks: OcrFlowCallbacks,
+): Promise<OcrResult> {
+  if (ocrMode === "cloud") {
+    return runCloudPreferred(file, callbacks);
   }
-  return {
-    text: data.text ?? "",
-    words: sanitizeWords(data.words),
-  };
+  return runLocalPreferred(file, callbacks);
+}
+
+/** Cloud-preferred scan, with local OCR as the automatic fallback. */
+async function runCloudPreferred(file: File, callbacks: OcrFlowCallbacks): Promise<OcrResult> {
+  const startedAt = performance.now();
+  try {
+    const result = await requestCloudOcr(file, { onAttempt: logCloudAttempt });
+    callbacks.onCloudSuccess?.();
+    logClientOcr({
+      engine: "google_vision",
+      status: "ok",
+      fallback: false,
+      latencyMs: Math.round(performance.now() - startedAt),
+    });
+    return result;
+  } catch (cloudError) {
+    const failure = toCloudFailure(cloudError);
+    logClientOcr({
+      engine: "google_vision",
+      status: "error",
+      fallback: false,
+      latencyMs: Math.round(performance.now() - startedAt),
+      errorClass: cloudError instanceof Error ? cloudError.name : "Error",
+      errorCode: failure.code,
+      errorDetail: failure.detail,
+      retryable: failure.retryable,
+      attempts: failure.attempts,
+    });
+
+    if (!failure.retryable) {
+      // Deterministic failure: surface it now, without an automatic fallback.
+      const report = toCloudFailureReport(failure);
+      callbacks.onCloudError?.(report);
+      throw new Error(report.message);
+    }
+
+    // Transient failures are exhausted: count the scan once, then use local OCR.
+    callbacks.onCloudFallback?.();
+
+    const fallbackStart = performance.now();
+    try {
+      const result = await runLocalOcr(file, callbacks.onProgress);
+      logClientOcr({
+        engine: "tesseract",
+        status: "ok",
+        fallback: true,
+        latencyMs: Math.round(performance.now() - fallbackStart),
+      });
+      callbacks.setStatus(`Fell back to local OCR: ${failure.message}`);
+      return result;
+    } catch (localError) {
+      logClientOcr({
+        engine: "tesseract",
+        status: "error",
+        fallback: true,
+        latencyMs: Math.round(performance.now() - fallbackStart),
+        errorClass: localError instanceof Error ? localError.name : "Error",
+        errorCode:
+          localError instanceof Error ? localError.message.slice(0, 80) : "Local OCR failed.",
+      });
+      throw localError;
+    }
+  }
+}
+
+/** Local-preferred scan, keeping the existing cloud fallback for local failures. */
+async function runLocalPreferred(file: File, callbacks: OcrFlowCallbacks): Promise<OcrResult> {
+  const startedAt = performance.now();
+  try {
+    const result = await runLocalOcr(file, callbacks.onProgress);
+    logClientOcr({
+      engine: "tesseract",
+      status: "ok",
+      fallback: false,
+      latencyMs: Math.round(performance.now() - startedAt),
+    });
+    return result;
+  } catch (localError) {
+    const localMessage = localError instanceof Error ? localError.message : "Local OCR failed.";
+    logClientOcr({
+      engine: "tesseract",
+      status: "error",
+      fallback: false,
+      latencyMs: Math.round(performance.now() - startedAt),
+      errorClass: localError instanceof Error ? localError.name : "Error",
+      errorCode: localMessage.slice(0, 80),
+    });
+
+    // Existing behavior: a failed local scan falls back to the cloud once.
+    const fallbackStart = performance.now();
+    try {
+      const result = await requestCloudOcr(file, { onAttempt: logCloudAttempt });
+      callbacks.onCloudSuccess?.();
+      logClientOcr({
+        engine: "google_vision",
+        status: "ok",
+        fallback: true,
+        latencyMs: Math.round(performance.now() - fallbackStart),
+      });
+      callbacks.setStatus(
+        `Local OCR failed, so the image was sent to Google Vision cloud OCR: ${localMessage}`,
+      );
+      return result;
+    } catch (cloudError) {
+      const failure = toCloudFailure(cloudError);
+      logClientOcr({
+        engine: "google_vision",
+        status: "error",
+        fallback: true,
+        latencyMs: Math.round(performance.now() - fallbackStart),
+        errorClass: cloudError instanceof Error ? cloudError.name : "Error",
+        errorCode: failure.code,
+        errorDetail: failure.detail,
+        retryable: failure.retryable,
+        attempts: failure.attempts,
+      });
+      if (!failure.retryable) {
+        const report = toCloudFailureReport(failure);
+        callbacks.onCloudError?.(report);
+        throw new Error(`${localMessage}. ${report.message}`);
+      }
+      // No further fallback: the cloud failure ends the scan.
+      throw new Error(`${localMessage}. ${failure.message}`);
+    }
+  }
 }
 
 async function runLocalOcr(
   file: File,
   onProgress: (progress: number) => void,
-): Promise<ScanResult> {
+): Promise<OcrResult> {
   const Tesseract = (await import("tesseract.js")).default;
   const result = await Tesseract.recognize(file, "eng", {
     logger: (message) => {
@@ -347,24 +479,50 @@ async function runLocalOcr(
         y1: word?.bbox?.y1,
       })),
     ),
+    engine: "tesseract",
   };
 }
 
-function sanitizeWords(words: Array<Partial<OCRWord> | null | undefined> | undefined): OCRWord[] {
-  return (words ?? []).reduce<OCRWord[]>((acc, word) => {
-    if (!word) return acc;
-    const { x0, x1, y0, y1 } = word;
-    if (![x0, x1, y0, y1].every((value) => Number.isFinite(value))) return acc;
+/** Logs a single cloud attempt for the structured client log. */
+function logCloudAttempt(event: CloudOcrAttemptEvent) {
+  logClientOcr({
+    engine: "google_vision",
+    status: event.outcome,
+    fallback: false,
+    latencyMs: event.latencyMs,
+    attempt: event.attempt,
+    errorCode: event.code,
+    retryable: event.retryable,
+  });
+}
 
-    acc.push({
-      text: typeof word.text === "string" ? word.text : "",
-      x0: x0 as number,
-      x1: x1 as number,
-      y0: y0 as number,
-      y1: y1 as number,
-    });
-    return acc;
-  }, []);
+/** Converts a thrown value into a classified cloud failure. */
+function toCloudFailure(error: unknown): OcrCloudFailure {
+  if (error instanceof OcrCloudError) {
+    return {
+      message: error.message,
+      code: error.code,
+      retryable: error.retryable,
+      status: error.status,
+      detail: error.detail,
+      attempts: error.attempts,
+    };
+  }
+  return {
+    message: error instanceof Error ? error.message : "Cloud OCR failed.",
+    code: "INTERNAL_ERROR",
+    retryable: false,
+    attempts: 1,
+  };
+}
+
+/** Builds the report used for the immediate error and the session warning. */
+function toCloudFailureReport(failure: OcrCloudFailure): CloudFailureReport {
+  return {
+    kind: isCloudConfigurationCode(failure.code) ? "configuration" : "error",
+    code: failure.code,
+    message: describeCloudFailure(failure),
+  };
 }
 
 function logClientOcr(fields: {
@@ -372,8 +530,12 @@ function logClientOcr(fields: {
   status: "ok" | "error";
   fallback: boolean;
   latencyMs: number;
+  attempt?: number;
+  attempts?: number;
   errorClass?: string;
   errorCode?: string;
+  errorDetail?: string;
+  retryable?: boolean;
 }) {
   const payload = JSON.stringify({ event: "ocr_scan", ...fields });
   if (fields.status === "error") {
@@ -381,4 +543,15 @@ function logClientOcr(fields: {
   } else {
     console.info(payload);
   }
+}
+
+/** Logs a downstream failure that happened after OCR had already succeeded. */
+function logDownstreamError(error: unknown) {
+  console.error(
+    JSON.stringify({
+      event: "ocr_scan_downstream_error",
+      errorClass: error instanceof Error ? error.name : "Error",
+      errorCode: error instanceof Error ? error.message.slice(0, 80) : "Unknown error.",
+    }),
+  );
 }
