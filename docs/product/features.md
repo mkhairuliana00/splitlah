@@ -24,7 +24,7 @@
 | **Inline Item Editing** | Edit item names/prices, add new items, or delete items | Shipped | — |
 | **Per-Item Person Assignment** | Assign any item to one or more diners (splits cost equally) | Shipped | — |
 | **Extra Charges** | Manage tax, service charge, and rounding adjustments | Shipped | — |
-| **Unassigned Indicator & Split Equally** | Highlight unassigned items + one-tap split equally | Planned | `R-014` |
+| **Unassigned Indicator & Split Equally** | Highlight unassigned items + one-tap split equally | Shipped | `R-014` |
 
 ## 4. Settlement & Sharing
 | Feature | Description | Status | Roadmap |
@@ -32,5 +32,5 @@
 | **Per-Person Breakdown** | Shows each diner's subtotal, share of extra charges, and final total | Shipped | — |
 | **Copyable Share Summary** | One-tap copy of the formatted bill split for WhatsApp/chat | Shipped | — |
 | **Start New Bill Reset** | Clears all in-memory state to start a fresh bill | Shipped | `R-010` |
-| **Sticky Mobile Settlement Bar** | Compact mobile bottom bar with assigned progress + jump to summary | Planned | `R-014` |
+| **Sticky Mobile Settlement Bar** | Compact mobile bottom bar with assigned progress + jump to summary | Shipped | `R-014` |
 | **Self-Service Tab Claims + QR** | Diners claim their own items and redirect to payer's QR code | Planned | `R-004` |

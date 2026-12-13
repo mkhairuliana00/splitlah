@@ -10,20 +10,6 @@
 
 ## Active items
 
-### R-014 — UI/UX design revamp (desktop & mobile web)
-- **Status:** in_progress
-- **Priority:** unset
-- **Objective:** Implement Direction B (sticky workspace + guided empty/scan) from [claudeSpike.md](claudeSpike.md) across desktop and mobile browsers without packaging as a native mobile app.
-- **Acceptance:**
-  - Guided empty state shows Scan / Sample / Manual entry; scan auto-runs OCR with engine controls collapsed under settings.
-  - Workspace uses chip toggle assignment, unassigned banner + split-unassigned, sticky totals (mobile) / right column (desktop).
-  - Reconciliation line when computed total ≠ receipt total, with Use receipt total (fixed Adjustment charge) and Fix charges actions; currency display uses the shared formatter.
-  - Share as a bottom sheet (mobile) / centered dialog (desktop), with expandable person details, WhatsApp, Copy text, and a preview matching the message actually shared. Desktop also retains direct share actions in the right column.
-  - Charges collapse to a summary, with suspected duplicate-label hints. Start new bill requires confirmation when a bill exists.
-- **Plan:** [r-014-ui-revamp-2026-03-07.md](../plans/r-014-ui-revamp-2026-03-07.md)
-- **Links:** [R-011 design spike](r-011-design-spike.md), [Claude UI/UX spike](claudeSpike.md)
-- **Notes:** Slices 1–8 are implemented: guided entry, auto-run OCR with collapsed settings, editable diner estimate, chip assignment, unassigned counter/bulk split, responsive settlement totals, reconciliation, collapsed charges, and share sheet. See [current user journeys](user-journeys.md). Share preview now follows the selected receipt view, matching Copy/WhatsApp output. Remaining: validate thumb reach on a real phone; browser mobile emulation does not close this check.
-
 ### R-001 — Harden OCR fallback logic
 - **Status:** todo
 - **Priority:** unset (not recorded in the previous backlog)

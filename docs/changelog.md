@@ -2,25 +2,31 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-13 — Complete R-014 UI/UX revamp
+- **What:** Closed R-014 after the user confirmed the changes were merged, pushed, and validated on a real phone, including the remaining thumb-reach check.
+- **Why:** All remaining revamp checks are complete; removed the active backlog item and retired its temporary plan.
+- **Verification:** The share-preview fix passed QA gate 2: lint exited 0 with three existing warnings; production build exited 0. Browser checks at widths 1302 and 390 confirmed exact preview equality with the clipboard argument and decoded WhatsApp URL for all three receipt views. The user supplied real-phone validation; no new runtime changes were made during closure.
+- **Links:** [Current user journeys](product/user-journeys.md), [feature inventory](product/features.md)
+
 ## 2026-12-13 — Match share preview to the selected receipt view
 - **What:** Removed the share preview's consolidated-view override so it uses the same input and formatter as Copy and WhatsApp for every receipt view.
 - **Why:** Let users review the exact message they are about to share.
-- **Links:** [User journey](product/user-journeys.md#7-review-and-share-the-split), [verification](plans/r-014-ui-revamp-2026-03-07.md#share-preview-fix-verification-2026-12-13)
+- **Links:** [User journey](product/user-journeys.md#7-review-and-share-the-split), [verification](#2026-12-13--complete-r-014-uiux-revamp)
 
 ## 2026-03-07 — R-014 slices 4–8: staged workspace, share, charges, polish
 - **What:** Added empty/scanning/review/share stages, sticky mobile settlement bar + desktop Who owes what column, share sheet with preview, collapsed charges with duplicate-label hints, teal accent tokens, `prefers-reduced-motion`, and auto-run OCR with settings collapsed.
 - **Why:** Deliver Direction B from the Claude UI spike: guided start, live assignment feedback, and trustworthy share.
-- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+- **Links:** [Current user journeys](product/user-journeys.md)
 
 ## 2026-03-07 — R-014 slices 2–3: chip assignment + unassigned state
 - **What:** Replaced per-item `<select>` with shared `ItemRow` chip toggles (multi-person equal split), edit-on-demand rows, unassigned amber banner/counter, and Split unassigned equally.
 - **Why:** Cut the highest-friction assignment loop and make unassigned items obvious.
-- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+- **Links:** [Current user journeys](product/user-journeys.md)
 
 ## 2026-03-07 — R-014 slice 1: RM formatter + reconciliation
 - **What:** Added `formatCurrency` via `Intl.NumberFormat('en-MY')`, replaced user-facing MYR labels with RM, and added a reconciliation banner with Use receipt total / Fix charges (fixed Adjustment charge when rate is 0).
 - **Why:** Surface silent computed-vs-receipt total mismatches and match Malaysian receipt money formatting.
-- **Links:** `docs/product/roadmap.md` (R-014), `docs/plans/r-014-ui-revamp-2026-03-07.md`
+- **Links:** [Current user journeys](product/user-journeys.md)
 
 ## 2026-12-06 — Design & mobile app evaluation spikes (R-011, R-012)
 - **What:** Completed `docs/product/r-011-design-spike.md` (prioritized UI/UX recommendations across desktop and mobile) and `docs/product/r-012-mobile-app-spike.md` (PWA vs. Capacitor vs. React Native comparison, recommending PWA first).
