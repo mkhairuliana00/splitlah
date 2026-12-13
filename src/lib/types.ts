@@ -2,7 +2,30 @@
  * Shared TypeScript types used across the app.
  */
 
-import type { ReceiptItem } from "@/lib/receipt-parser";
+import type { OCRWord, ReceiptItem } from "@/lib/receipt-parser";
+
+/** OCR engine that produced a result. */
+export type OcrEngine = "google_vision" | "tesseract";
+
+/** Successful OCR result, including the engine that actually produced it. */
+export type OcrResult = {
+  text: string;
+  words: OCRWord[];
+  engine: OcrEngine;
+};
+
+/**
+ * Structured OCR failure returned by the OCR API for every error path.
+ *
+ * - `error`: safe, actionable message that can be shown to the user.
+ * - `errorCode`: stable machine-readable code for classification and logging.
+ * - `retryable`: whether retrying the same request could succeed.
+ */
+export type OcrErrorResponse = {
+  error: string;
+  errorCode: string;
+  retryable: boolean;
+};
 
 /** A person participating in the bill split. */
 export type Person = {
