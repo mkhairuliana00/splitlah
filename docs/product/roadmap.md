@@ -11,7 +11,7 @@
 ## Active items
 
 ### R-001 — Harden OCR fallback logic
-- **Status:** todo
+- **Status:** in_progress
 - **Priority:** unset (not recorded in the previous backlog)
 - **Objective:** Distinguish transient OCR failures from deterministic configuration errors so the app does not silently return low-quality Tesseract output for fixable cloud configuration failures.
 - **Acceptance:**
@@ -19,9 +19,8 @@
   - Non-retryable errors (401, 403 `BILLING_DISABLED`, and `PERMISSION_DENIED`) are not retried and do not silently fall back; they are logged prominently and surfaced to an alert path.
   - Each OCR result records its engine (`google_vision` or `tesseract`) on the result itself.
   - Tesseract fallback usage has an explicit threshold; exceeding it is treated as an incident rather than normal operation.
-- **Plan:** None.
-- **Notes:** The previous backlog did not specify the fallback threshold or alert mechanism; decide those before implementation.
-- **Decision needed:** Choose the fallback-rate threshold and alert destination.
+- **Plan:** [OCR hardening plan](../plans/r-001-ocr-hardening-2026-12-13.md).
+- **Notes:** Session-based monitoring accepted; plan records the three-scan incident threshold and in-app/structured-log alert path. Two coding assignments and a controller checklist are prepared for user dispatch. Implementation and integrated verification remain.
 
 ### R-003 — Decide public-launch OCR architecture
 - **Status:** todo

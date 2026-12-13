@@ -78,6 +78,7 @@ This log records completed development work. Versioned release history remains i
 
 ## Minor updates
 
+- 2026-12-13 — Prepared the R-001 implementation plan, controller checklist, and two AI coding prompts; recorded the accepted session-based monitoring scope. Runtime implementation is pending.
 - 2026-12-07 — Updated the roadmap and user journeys against the UI revamp; removed completed backlog cards, clarified the remaining diner-estimate review proposal, and recorded the share-preview gap under R-014.
 - 2026-11-30 — Consolidated the product backlog into `docs/product/roadmap.md`.
 - 2026-11-30 — Added the project-specific product-management workflow and QA pipeline.
