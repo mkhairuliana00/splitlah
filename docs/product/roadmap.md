@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-07 against the UI revamp on this branch. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
+> Updated 2026-12-13 against the UI revamp on this branch. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
 
 ## Context
 
@@ -22,7 +22,7 @@
   - Charges collapse to a summary, with suspected duplicate-label hints. Start new bill requires confirmation when a bill exists.
 - **Plan:** [r-014-ui-revamp-2026-03-07.md](../plans/r-014-ui-revamp-2026-03-07.md)
 - **Links:** [R-011 design spike](r-011-design-spike.md), [Claude UI/UX spike](claudeSpike.md)
-- **Notes:** Slices 1–8 are implemented: guided entry, auto-run OCR with collapsed settings, editable diner estimate, chip assignment, unassigned counter/bulk split, responsive settlement totals, reconciliation, collapsed charges, and share sheet. See [current user journeys](user-journeys.md). Remaining: validate thumb reach on a real phone and align share preview with output. Code review on 2026-12-07 confirmed that the preview forces the consolidated format while Copy/WhatsApp use the selected receipt view (itemized by default), so the exact-preview criterion is not yet met. The plan records prior lint/build results; its completed checklist does not close these remaining checks.
+- **Notes:** Slices 1–8 are implemented: guided entry, auto-run OCR with collapsed settings, editable diner estimate, chip assignment, unassigned counter/bulk split, responsive settlement totals, reconciliation, collapsed charges, and share sheet. See [current user journeys](user-journeys.md). Share preview now follows the selected receipt view, matching Copy/WhatsApp output. Remaining: validate thumb reach on a real phone; browser mobile emulation does not close this check.
 
 ### R-001 — Harden OCR fallback logic
 - **Status:** todo

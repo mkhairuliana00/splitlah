@@ -66,10 +66,8 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 
 1. User taps **Review & share** or **3 Share**. The share surface opens as a bottom sheet on mobile and a centered dialog on desktop. Closing it returns to the editable workspace.
 2. User reviews per-person totals, expands a person's row to see item names, and checks the overall total against the receipt when available.
-3. **Preview message** reveals a compact name-and-total summary. **Copy text** copies the generated message, while **WhatsApp** opens a pre-filled message for the user to send. Merchant/date are included when available.
+3. **Preview message** reveals the exact message used by **Copy text** and **WhatsApp**. **Copy text** copies the generated message, while **WhatsApp** opens a pre-filled message for the user to send. Merchant/date are included when available.
 4. The actual copied/WhatsApp format follows the selected detailed receipt view: itemized per person by default, consolidated totals, or original receipt with assignment status. These views are under **Detailed receipts** on mobile and in the right column on desktop; desktop also offers direct WhatsApp/Copy actions.
-
-**Current gap:** The preview always uses the compact format, so it can differ from Copy/WhatsApp output. This remains open under [R-014](roadmap.md#r-014--uiux-design-revamp-desktop--mobile-web).
 
 ## 8. Recover from an Unsuccessful Scan
 

@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-13 — Match share preview to the selected receipt view
+- **What:** Removed the share preview's consolidated-view override so it uses the same input and formatter as Copy and WhatsApp for every receipt view.
+- **Why:** Let users review the exact message they are about to share.
+- **Links:** [User journey](product/user-journeys.md#7-review-and-share-the-split), [verification](plans/r-014-ui-revamp-2026-03-07.md#share-preview-fix-verification-2026-12-13)
+
 ## 2026-03-07 — R-014 slices 4–8: staged workspace, share, charges, polish
 - **What:** Added empty/scanning/review/share stages, sticky mobile settlement bar + desktop Who owes what column, share sheet with preview, collapsed charges with duplicate-label hints, teal accent tokens, `prefers-reduced-motion`, and auto-run OCR with settings collapsed.
 - **Why:** Deliver Direction B from the Claude UI spike: guided start, live assignment feedback, and trustworthy share.

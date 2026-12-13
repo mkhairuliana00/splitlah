@@ -41,10 +41,7 @@ export function ShareSheet({
 
   const previewText = useMemo(() => {
     if (!showPreview) return "";
-    return generateShareText({
-      ...buildShareInput(),
-      receiptViewMode: "consolidated",
-    });
+    return generateShareText(buildShareInput());
   }, [buildShareInput, showPreview]);
 
   if (!open) return null;
