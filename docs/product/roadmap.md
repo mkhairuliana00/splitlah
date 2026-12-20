@@ -37,7 +37,7 @@
 - **Decision needed:** Confirm which QR code/destination to use, how diners enter the portal, and whether redirection happens after each diner claims or after the group completes the split.
 
 ### R-005 — Confirm diner count before creating people
-- **Status:** todo
+- **Status:** in_progress
 - **Priority:** unset (awaiting product triage)
 - **Objective:** Let users accept the estimated diner count or enter their own count before creating the people list after a successful scan.
 - **Acceptance:**
@@ -48,7 +48,7 @@
   - Assignment and sharing wait until confirmation; afterward users can still add, remove, and rename people. No items are assigned automatically.
   - Manual entry and scans with no parsed items retain their existing recovery paths; a new bill or replacement scan cannot reuse a stale pending confirmation.
 - **Plan:** [Implementation plan](../plans/r-005-diner-count-confirmation-2026-12-20.md).
-- **Notes:** Flow agreed on 2026-12-20; implementation has not started. Keep the existing estimate heuristic; grouping improvements are outside this change.
+- **Notes:** Flow agreed on 2026-12-20. Controller preparation is underway; one user-enlisted coding AI will implement the flow, followed by controller review and integration. Worker assignment is pending the AI's Orca identity. Keep the existing estimate heuristic; grouping improvements are outside this change.
 
 ### R-006 — Add AI-assisted receipt table interpretation
 - **Status:** todo

@@ -1,6 +1,6 @@
 # R-005: Confirm diner count before creating people
 
-Status: planned; implementation has not started. [Backlog and acceptance criteria](../product/roadmap.md#r-005--confirm-diner-count-before-creating-people).
+Status: in progress; controller setup is ready, coding AI assignment is pending. [Backlog and acceptance criteria](../product/roadmap.md#r-005--confirm-diner-count-before-creating-people).
 
 ## Agreed flow
 
@@ -55,3 +55,21 @@ Manually check on mobile and desktop:
 - Session OCR warnings stay visible through the new stage and retain their current reset/recovery policy.
 
 Record actual check results at delivery; this plan does not claim verification of future behavior.
+
+## Controller and coding AI coordination
+
+Use one coding AI for this change: the stage, confirmation controls, and count setter are tightly coupled. The controller owns scope, decisions, review, integration, and final acceptance. The coding AI owns the runtime implementation and focused checks described in the [worker brief](r-005-worker-brief-2026-12-20.md).
+
+Orca tracking on this machine: Run `run_5e6fef607f09`, Task `task_9b374706e300` (ready, not dispatched). Dispatch, worker identity, workspace, and implementation branch remain unassigned until the user enlists the AI.
+
+| Step | Owner | Status / required evidence |
+| --- | --- | --- |
+| Prepare assignment | Controller | Ready; waiting for the user-enlisted AI's Orca identity. |
+| Implement and verify | Coding AI | Pending assignment; report branch, commit, changed files, actual command results, manual checks, and limitations. |
+| Review | Controller | Pending worker result; inspect every affected caller and diff, especially stage transitions, stale pending state, exact custom counts, duplicate confirmation, and OCR warning visibility. Send review fixes back to the worker. |
+| Integrate and accept | Controller | Pending successful review; integrate on a feature branch, verify any gaps or integration changes, update owning docs, and retire the completed roadmap card and temporary coordination files. |
+
+- Record the Orca Run, Task, Dispatch, workspace, and branch here when an actual worker is assigned; do not invent identifiers or treat an ordinary chat as a tracked worker.
+- The controller does not edit runtime files while the coding AI owns them. The coding AI leaves roadmap, plan, changelog, and shipped product docs to the controller.
+- R-015 remains queued and independent. Its imagery/design work is not part of this assignment.
+- Delivery is a reviewed feature branch. Pushing or merging this new change to main is outside the coding AI's assignment.
