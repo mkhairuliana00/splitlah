@@ -10,9 +10,9 @@ import {
 } from "./diner-count.ts";
 
 describe("diner-count bounds constants", () => {
-  it("uses 1..200 as the shared custom diner count bounds", () => {
+  it("uses 1..20 as the shared custom diner count bounds", () => {
     assert.equal(MIN_CUSTOM_DINER_COUNT, 1);
-    assert.equal(MAX_CUSTOM_DINER_COUNT, 200);
+    assert.equal(MAX_CUSTOM_DINER_COUNT, 20);
   });
 });
 
@@ -23,7 +23,7 @@ describe("validateDinerCountInput", () => {
     assert.deepEqual(validateDinerCountInput("04"), { ok: true, value: 4 });
     assert.deepEqual(validateDinerCountInput("12"), { ok: true, value: 12 });
     assert.deepEqual(validateDinerCountInput("13"), { ok: true, value: 13 });
-    assert.deepEqual(validateDinerCountInput("200"), { ok: true, value: 200 });
+    assert.deepEqual(validateDinerCountInput("20"), { ok: true, value: 20 });
   });
 
   it("rejects empty and whitespace-only input", () => {
@@ -41,6 +41,8 @@ describe("validateDinerCountInput", () => {
       "-0",
       "-1",
       "-12",
+      "21",
+      "200",
       "201",
       "999",
       "9007199254740992",
@@ -49,7 +51,7 @@ describe("validateDinerCountInput", () => {
     ]) {
       const result = validateDinerCountInput(raw);
       assert.equal(result.ok, false, `Expected "${raw}" to be rejected`);
-      assert.equal(result.error, "Enter a whole number from 1 to 200.");
+      assert.equal(result.error, "Enter a whole number from 1 to 20.");
     }
   });
 
@@ -77,10 +79,10 @@ describe("validateDinerCountInput", () => {
 });
 
 describe("validateDinerCount", () => {
-  it("accepts exact safe integers from 1 through 200", () => {
+  it("accepts exact safe integers from 1 through 20", () => {
     assert.deepEqual(validateDinerCount(1), { ok: true, value: 1 });
     assert.deepEqual(validateDinerCount(13), { ok: true, value: 13 });
-    assert.deepEqual(validateDinerCount(200), { ok: true, value: 200 });
+    assert.deepEqual(validateDinerCount(20), { ok: true, value: 20 });
   });
 
   it("rejects invalid, nonfinite, unsafe, zero, negative, fractional, and over-max values", () => {
@@ -88,6 +90,8 @@ describe("validateDinerCount", () => {
       0,
       -1,
       1.5,
+      21,
+      200,
       201,
       Number.NaN,
       Number.POSITIVE_INFINITY,
@@ -97,13 +101,13 @@ describe("validateDinerCount", () => {
     ]) {
       const result = validateDinerCount(value);
       assert.equal(result.ok, false, `Expected ${value} to be rejected`);
-      assert.equal(result.error, "Enter a whole number from 1 to 200.");
+      assert.equal(result.error, "Enter a whole number from 1 to 20.");
     }
   });
 });
 
 describe("createPeopleList", () => {
-  it("creates exact counts for 1, 13, and 200 without clamping", () => {
+  it("creates exact counts for 1, 13, and 20 without clamping", () => {
     const one = createPeopleList(1, () => "🙂");
     assert.equal(one?.length, 1);
     assert.deepEqual(one, [{ id: "p1", name: "Person 1", emoji: "🙂" }]);
@@ -115,10 +119,10 @@ describe("createPeopleList", () => {
     assert.equal(thirteen?.[12].id, "p13");
     assert.equal(thirteen?.[12].name, "Person 13");
 
-    const max = createPeopleList(200, () => "🍀");
-    assert.equal(max?.length, 200);
-    assert.equal(max?.[199].id, "p200");
-    assert.equal(max?.[199].name, "Person 200");
+    const max = createPeopleList(20, () => "🍀");
+    assert.equal(max?.length, 20);
+    assert.equal(max?.[19].id, "p20");
+    assert.equal(max?.[19].name, "Person 20");
   });
 
   it("returns null instead of clamping, rounding, or allocating for invalid counts", () => {
@@ -128,7 +132,7 @@ describe("createPeopleList", () => {
       return "🙂";
     };
 
-    for (const value of [0, -2, 2.5, 201, Number.POSITIVE_INFINITY, Number.NaN, Number.MAX_SAFE_INTEGER]) {
+    for (const value of [0, -2, 2.5, 21, 200, 201, Number.POSITIVE_INFINITY, Number.NaN, Number.MAX_SAFE_INTEGER]) {
       assert.equal(createPeopleList(value, countEmoji), null, `Expected ${value} to return null`);
     }
     assert.equal(emojiCalls, 0);
