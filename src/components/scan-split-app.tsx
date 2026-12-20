@@ -1,6 +1,6 @@
 /**
  * Scan → Split — composition root with staged flow:
- * empty → scanning → review → share (sheet).
+ * empty → scanning → confirm-count → review → share (sheet).
  */
 
 "use client";
@@ -12,6 +12,7 @@ import { ReconciliationBanner } from "@/components/reconciliation-banner";
 import { SettlementBar } from "@/components/settlement-bar";
 import { ShareSheet } from "@/components/share-sheet";
 import { ReceiptSummarySection } from "@/components/sections/receipt-summary";
+import { DinerCountConfirmationSection } from "@/components/sections/diner-count-confirmation";
 import { PeopleSection } from "@/components/sections/people";
 import { AssignItemsSection } from "@/components/sections/assign-items";
 import { ExtraChargesSection } from "@/components/sections/extra-charges";
@@ -28,7 +29,7 @@ import { estimateDinerCount } from "@/lib/diner-estimator";
 import { formatCurrency, toPriceNumber } from "@/lib/utils";
 import { BTN_PRIMARY, INPUT_CLASS } from "@/lib/constants";
 
-type AppStage = "empty" | "scanning" | "review" | "share";
+type AppStage = "empty" | "scanning" | "confirm-count" | "review" | "share";
 
 export default function ScanSplitApp() {
   const [stage, setStage] = useState<AppStage>("empty");
@@ -38,7 +39,9 @@ export default function ScanSplitApp() {
   const [scanState, setScanState] = useState({ status: "idle", itemCount: 0 });
   const [chargesExpanded, setChargesExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [estimatedDiners, setEstimatedDiners] = useState<number | null>(null);
+  const [pendingEstimate, setPendingEstimate] = useState<number | null>(null);
+  const [confirmationKey, setConfirmationKey] = useState(0);
+  const confirmationAppliedRef = useRef(false);
   const chargesSectionRef = useRef<HTMLDivElement>(null);
 
   const peopleHooks = usePeople();
@@ -83,27 +86,45 @@ export default function ScanSplitApp() {
       receiptHooks.handleScanComplete(scanResult);
     assignHooks.resetAssignments();
     extraHooks.setCharges(extraCharges);
-    if (items.length > 0) {
-      const guess = estimateDinerCount(items);
-      peopleHooks.setPeopleCount(guess);
-      setEstimatedDiners(guess);
-    } else {
-      setEstimatedDiners(null);
-    }
     if (itemError) {
       setScanError(itemError);
     }
     setScanState({ status: "done", itemCount });
     setChargesExpanded(false);
     setAutoLoadSample(false);
+    setMenuOpen(false);
+    confirmationAppliedRef.current = false;
+    if (items.length > 0) {
+      const guess = estimateDinerCount(items);
+      setPendingEstimate(guess);
+      setConfirmationKey((key) => key + 1);
+      setStage("confirm-count");
+    } else {
+      setPendingEstimate(null);
+      setStage("review");
+    }
+  }
+
+  function handleConfirmDinerCount(count: number): boolean {
+    if (confirmationAppliedRef.current || pendingEstimate === null) {
+      return false;
+    }
+    if (!peopleHooks.setPeopleCount(count)) {
+      return false;
+    }
+    confirmationAppliedRef.current = true;
+    setPendingEstimate(null);
     setStage("review");
+    return true;
   }
 
   function handleStartManual() {
     setScanError("");
     receiptHooks.addAssignItem();
-    setEstimatedDiners(null);
+    confirmationAppliedRef.current = false;
+    setPendingEstimate(null);
     setAutoLoadSample(false);
+    setMenuOpen(false);
     setStage("review");
   }
 
@@ -117,7 +138,8 @@ export default function ScanSplitApp() {
     extraHooks.setCharges([]);
     peopleHooks.setPeopleCount(2);
     setScanState({ status: "idle", itemCount: 0 });
-    setEstimatedDiners(null);
+    confirmationAppliedRef.current = false;
+    setPendingEstimate(null);
     setChargesExpanded(false);
     setMenuOpen(false);
     setStage("empty");
@@ -214,12 +236,96 @@ export default function ScanSplitApp() {
           autoLoadSample={autoLoadSample}
           onCancel={() => {
             setAutoLoadSample(false);
-            setStage(hasBillContent ? "review" : "empty");
+            if (pendingEstimate !== null) {
+              setStage("confirm-count");
+            } else {
+              setStage(hasBillContent ? "review" : "empty");
+            }
           }}
           onCloudFallback={ocrHealth.recordCloudFallback}
           onCloudSuccess={ocrHealth.recordCloudSuccess}
           onCloudError={ocrHealth.recordCloudError}
         />
+      </main>
+    );
+  }
+
+  if (stage === "confirm-count" && pendingEstimate !== null) {
+    return (
+      <main className="min-h-[100dvh] bg-slate-50 pb-8">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-start justify-between gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-xl font-bold text-slate-900">{title}</h1>
+              {receiptHooks.receiptSummary.date &&
+              receiptHooks.receiptSummary.date !== "-" ? (
+                <p className="text-sm text-slate-500">{receiptHooks.receiptSummary.date}</p>
+              ) : null}
+              <nav className="mt-2 flex flex-wrap gap-2 text-xs font-medium text-slate-500">
+                <button
+                  type="button"
+                  className="hover:text-teal-700"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setStage("scanning");
+                  }}
+                >
+                  1 Scan
+                </button>
+                <span aria-hidden>&gt;</span>
+                <span className="text-teal-700">Confirm count</span>
+              </nav>
+            </div>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Menu
+              </button>
+              {menuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-48 rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                    onClick={() => {
+                      setAutoLoadSample(false);
+                      setMenuOpen(false);
+                      setStage("scanning");
+                    }}
+                  >
+                    New scan
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
+                    onClick={handleResetBill}
+                  >
+                    Start new bill
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+          {ocrWarning}
+          <DinerCountConfirmationSection
+            key={confirmationKey}
+            estimatedCount={pendingEstimate}
+            itemCount={receiptHooks.items.length}
+            onConfirmCount={handleConfirmDinerCount}
+          />
+        </div>
       </main>
     );
   }
@@ -235,7 +341,14 @@ export default function ScanSplitApp() {
               <p className="text-sm text-slate-500">{receiptHooks.receiptSummary.date}</p>
             ) : null}
             <nav className="mt-2 flex flex-wrap gap-2 text-xs font-medium text-slate-500">
-              <button type="button" className="hover:text-teal-700" onClick={() => setStage("scanning")}>
+              <button
+                type="button"
+                className="hover:text-teal-700"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStage("scanning");
+                }}
+              >
                 1 Scan
               </button>
               <span aria-hidden>&gt;</span>
@@ -344,12 +457,7 @@ export default function ScanSplitApp() {
             </div>
           </details>
 
-          <div className="min-w-0 space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-            {estimatedDiners ? (
-              <p className="text-sm text-slate-600">
-                We guessed {estimatedDiners} people. Adjust?
-              </p>
-            ) : null}
+          <div className="min-w-0">
             <PeopleSection
               people={peopleHooks.people}
               newPersonName={peopleHooks.newPersonName}

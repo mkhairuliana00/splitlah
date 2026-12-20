@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 
+import { createPeopleList } from "@/lib/diner-count";
 import { getRandomEmoji } from "@/lib/utils";
 import type { Person } from "@/lib/types";
 
@@ -57,16 +58,15 @@ export function usePeople() {
     setPeople((current) => current.filter((person) => person.id !== personId));
   }
 
-  /** Resets the people list to a suggested count (clamped to 2..12). */
-  function setPeopleCount(count: number) {
-    const clamped = Math.max(2, Math.min(12, Math.round(count)));
-    setPeople(
-      Array.from({ length: clamped }, (_, index) => ({
-        id: `p${index + 1}`,
-        name: `Person ${index + 1}`,
-        emoji: getRandomEmoji(),
-      })),
-    );
+  /**
+   * Replaces the people list with an exact validated count (1..MAX_CUSTOM_DINER_COUNT).
+   * Rejects invalid counts without clamping, rounding, or allocating; returns whether applied.
+   */
+  function setPeopleCount(count: number): boolean {
+    const nextPeople = createPeopleList(count, getRandomEmoji);
+    if (!nextPeople) return false;
+    setPeople(nextPeople);
+    return true;
   }
 
   return {
