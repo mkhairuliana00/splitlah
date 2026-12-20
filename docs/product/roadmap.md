@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-14 after R-001 OCR hardening integration. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
+> Updated 2026-12-20 with the agreed R-005 confirmation flow and R-015 Malaysian food imagery design spike. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
 
 ## Context
 
@@ -36,16 +36,19 @@
 - **Notes:** The current app keeps state in browser memory with no persistence. A shared multi-person session will require a persistence/session design and likely architecture changes.
 - **Decision needed:** Confirm which QR code/destination to use, how diners enter the portal, and whether redirection happens after each diner claims or after the group completes the split.
 
-### R-005 — Review diner estimate before applying it
+### R-005 — Confirm diner count before creating people
 - **Status:** todo
 - **Priority:** unset (awaiting product triage)
-- **Objective:** Extend the delivered R-013 diner estimate with review before the people list is populated; evaluate order/grouping cues only if they improve the existing heuristic.
+- **Objective:** Let users accept the estimated diner count or enter their own count before creating the people list after a successful scan.
 - **Acceptance:**
-  - Present the existing suggested participant count for review and correction before applying it to the people list.
-  - The estimate does not silently assign items or prevent manual editing.
-- **Plan:** None.
-- **Notes:** R-013 already estimates diner count from drinks/item quantities and immediately pre-fills people after a successful scan. R-014 adds “We guessed N people. Adjust?” with manual add/remove/rename controls. Those features are delivered; this card retains only the earlier review-before-apply requirement and possible grouping improvements.
-- **Decision needed:** Confirm whether review before applying the estimate is still wanted, and which additional grouping cues would justify extending the current heuristic.
+  - After a scan produces items, show “We estimate N people. Is that correct?” before applying a people count.
+  - “Yes, continue” creates exactly the estimated number of people.
+  - “Change count” reveals a labelled number input and a “Create people” button; submitting a valid count creates exactly that many people.
+  - Invalid input receives an actionable message and does not create people or silently change the submitted count.
+  - Assignment and sharing wait until confirmation; afterward users can still add, remove, and rename people. No items are assigned automatically.
+  - Manual entry and scans with no parsed items retain their existing recovery paths; a new bill or replacement scan cannot reuse a stale pending confirmation.
+- **Plan:** [Implementation plan](../plans/r-005-diner-count-confirmation-2026-12-20.md).
+- **Notes:** Flow agreed on 2026-12-20; implementation has not started. Keep the existing estimate heuristic; grouping improvements are outside this change.
 
 ### R-006 — Add AI-assisted receipt table interpretation
 - **Status:** todo
@@ -58,3 +61,16 @@
 - **Plan:** None.
 - **Notes:** This is a product proposal only. The current architecture keeps `receipt-parser.ts` pure and `/api/ocr` as the only server-side external call; an AI integration may require explicit architecture, privacy, and data-flow decisions.
 - **Decision needed:** Choose whether AI complements or replaces deterministic parsing, which model/provider to evaluate, and whether receipt images or OCR text may be sent to an external service.
+
+### R-015 — Design spike: Malaysian food imagery on the main page
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Explore a main-page design featuring a picture of Malaysian food while keeping receipt scanning easy to find and use.
+- **Acceptance:**
+  - Compare at least two image placement/composition directions with mobile and desktop mockups using representative Malaysian food imagery.
+  - Keep Scan a receipt, Try a sample receipt, and manual entry clear and usable; show how session OCR warnings fit without overlapping the image or controls.
+  - Recommend a direction, food subject, crop, image treatment, and responsive placement, with reasons and tradeoffs.
+  - Record the proposed image source, usage rights or generation provenance, accessibility treatment, and image loading/size approach.
+  - Deliver a reviewable design recommendation and implementation scope; production UI changes follow a separate implementation decision.
+- **Plan:** [Design spike brief](../plans/r-015-malaysian-food-design-spike-2026-12-20.md).
+- **Notes:** Requested on 2026-12-20. The spike is queued; no food image or visual direction has been selected.

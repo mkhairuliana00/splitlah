@@ -83,6 +83,7 @@ This log records completed development work. Versioned release history remains i
 
 ## Minor updates
 
+- 2026-12-20 — Recorded the agreed R-005 diner-count confirmation flow and implementation plan; queued R-015 with a brief for a Malaysian food imagery design spike on the main page. Runtime behavior is unchanged.
 - 2026-12-13 — Prepared the R-001 implementation plan, controller checklist, and two AI coding prompts; recorded the accepted session-based monitoring scope. Coordination documents were retired after verified integration on 2026-12-14.
 - 2026-12-07 — Updated the roadmap and user journeys against the UI revamp; removed completed backlog cards, clarified the remaining diner-estimate review proposal, and recorded the share-preview gap under R-014.
 - 2026-11-30 — Consolidated the product backlog into `docs/product/roadmap.md`.
