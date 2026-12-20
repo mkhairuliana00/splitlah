@@ -15,6 +15,7 @@
 | Feature | Description | Status | Roadmap |
 | --- | --- | --- | --- |
 | **Diner Count Estimation** | Automatically guesses diner count from receipt items/drinks (`2–12`) | Shipped | `R-013` |
+| **Confirm Diner Count** | Accept the estimate or enter a validated custom count before people are created; [count confirmation journey](user-journeys.md#1-first-time-user-try-a-sample-receipt) | Shipped | `R-005` |
 | **Manage People** | Add, rename, or remove diners with randomized emoji avatars | Shipped | — |
 
 ## 3. Item & Charge Assignment

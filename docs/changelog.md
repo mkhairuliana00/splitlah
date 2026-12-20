@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-20 — Confirm diner count before creating people (R-005)
+- **What:** Added estimate confirmation and a custom-count form before assignment; exact validated counts create people once, with inline errors and a bounded allocation safeguard.
+- **Why:** Let diners correct the estimate before populating the people list. The controller selected a 200-person count-creation limit to prevent excessive browser allocation; the estimate heuristic and later person editing remain unchanged.
+- **Links:** [Count confirmation journey](product/user-journeys.md#1-first-time-user-try-a-sample-receipt), [state and validation contract](architecture.md#diner-count-confirmation), [review and verification evidence](../reports/r-005-integration-2026-12-20.md).
+
 ## 2026-12-14 — Harden OCR retries and fallback (R-001)
 - **What:** Integrated structured cloud errors, bounded transient retries, conditional local fallback, actual engine metadata, and session health warnings; corrected timeout/classification gaps during controller review.
 - **Why:** Configuration and authentication failures must be visible instead of silently returning local OCR output; repeated cloud degradation now raises a session incident.
@@ -83,7 +88,7 @@ This log records completed development work. Versioned release history remains i
 
 ## Minor updates
 
-- 2026-12-20 — Prepared R-005 controller ownership, review gates, and a coding AI brief; implementation assignment awaits the user-enlisted AI.
+- 2026-12-20 — Prepared R-005 controller ownership, review gates, and a coding AI brief; retired temporary coordination documents after verified integration.
 - 2026-12-20 — Recorded the agreed R-005 diner-count confirmation flow and implementation plan; queued R-015 with a brief for a Malaysian food imagery design spike on the main page. Runtime behavior is unchanged.
 - 2026-12-13 — Prepared the R-001 implementation plan, controller checklist, and two AI coding prompts; recorded the accepted session-based monitoring scope. Coordination documents were retired after verified integration on 2026-12-14.
 - 2026-12-07 — Updated the roadmap and user journeys against the UI revamp; removed completed backlog cards, clarified the remaining diner-estimate review proposal, and recorded the share-preview gap under R-014.

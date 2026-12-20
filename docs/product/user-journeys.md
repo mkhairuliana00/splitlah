@@ -1,8 +1,8 @@
 # Scan & Split — User Journeys
 
-> Current branch behavior reviewed against the implementation on 2026-12-14. The interface uses “Scan → Split”; Splitlah remains in some app metadata. Outstanding product work lives in the [roadmap](roadmap.md).
+> Current branch behavior reviewed against the implementation on 2026-12-20. The interface uses “Scan → Split”; Splitlah remains in some app metadata. Outstanding product work lives in the [roadmap](roadmap.md).
 
-The flow is **start → scan → assign/review → share**. Manual entry skips scanning. Everything stays in memory for the current page session; refreshing loses the bill. Amounts use the shared currency formatter in [`src/lib/utils.ts`](../../src/lib/utils.ts), with currency defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
+The flow is **start → scan → confirm count → assign/review → share** when scanning produces items. Manual entry skips scanning and count confirmation. Everything stays in memory for the current page session; refreshing loses the bill. Amounts use the shared currency formatter in [`src/lib/utils.ts`](../../src/lib/utils.ts), with currency defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
 
 ## 1. First-Time User (Try a Sample Receipt)
 
@@ -10,8 +10,8 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 
 1. User lands on a focused start screen with **Scan a receipt**, **Try a sample receipt**, and **Or enter items manually**.
 2. **Try a sample receipt** opens the scan screen, loads the built-in sample image, and starts OCR automatically. This is a real scan, so extraction time and results depend on the OCR engine.
-3. On completion, the review workspace shows parsed items and charges, plus a pre-filled people list when items were found. **We guessed N people. Adjust?** invites the user to rename, add, or remove diners; the estimate has already been applied.
-4. User follows the shared assignment, reconciliation, and sharing journeys below.
+3. When items are found, **We estimate N people. Is that correct?** appears before the people list is created. **Yes, continue** accepts the estimate. **Change count** reveals **Number of people** and **Create people**; the user can submit a whole number from 1 to 200. Invalid input shows an inline error without rounding or clamping. These creation bounds are defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
+4. Confirmation creates exactly that many people and opens the review workspace with items and charges. Assignment and sharing are unavailable until confirmation; no items are assigned automatically. User can still add, remove, and rename people, then follow the shared journeys below. The confirmation limit applies to count-based creation; subsequent Add Person remains available.
 
 ## 2. Mobile Diner at a Restaurant (Take Photo)
 
@@ -20,7 +20,7 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 1. User taps **Scan a receipt**, then **Take photo** on the narrow-screen layout. The file input requests the rear camera; the browser/device controls the capture experience.
 2. Before selecting an image, user can expand **Scan settings** to choose **High Accuracy (Google Vision)** or **Offline (Tesseract)**. Cloud is the default. Temporary cloud failures are retried before local fallback; configuration/authentication errors stop with an actionable warning, letting the user explicitly select local OCR. A failed explicitly selected local scan still tries cloud, so selecting local does not guarantee the receipt stays on-device. See the [OCR policy](../architecture.md#fallback-strategy).
 3. Selecting the photo starts OCR automatically. The screen shows a receipt preview, progress, and **Cancel**; **Back** also returns to the preceding stage. These navigation controls do not abort an OCR request already running.
-4. A successful scan opens the review workspace with items, charges, receipt details, and an estimated people list. User corrects the result and follows journeys 5–7.
+4. A successful scan with items opens count confirmation as in journey 1. Accepting the estimate or submitting a custom count opens review with items, charges, receipt details, and the confirmed people list. User corrects the result and follows journeys 5–7.
 
 ## 3. Saved Receipt Image (Choose from Files)
 
@@ -28,7 +28,7 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 
 1. User taps **Scan a receipt** → **Choose from files** and selects an image. The mobile camera action is hidden at wider screen sizes.
 2. OCR starts immediately; there is no separate scan-submit step. The engine settings and fallback behavior are the same as journey 2.
-3. In the workspace, user expands **Receipt details** to correct merchant/date/receipt totals, or edits misread item names/prices before assigning them.
+3. When items are found, user confirms or corrects the diner count as in journey 1. In the workspace, user expands **Receipt details** to correct merchant/date/receipt totals, or edits misread item names/prices before assigning them.
 4. On desktop, **Who owes what** and sharing actions appear in the right column. Mobile and tablet layouts use a fixed bottom totals strip with **Review & share**.
 
 ## 4. Manual Entry (Enter Items Manually)
@@ -75,14 +75,14 @@ The flow is **start → scan → assign/review → share**. Manual entry skips s
 
 1. If cloud rejects configuration/credentials or a deterministic request, scanning stops with an error and no automatic local fallback. After temporary cloud failures exhaust retries, local OCR is tried; if both fail, the scan screen shows an error. User can change the file, explicitly select local mode, go back, or enter items manually while the screen is idle.
 2. If OCR completes but parsing finds no items, the app opens the workspace with an error. **Show raw OCR text** lets the user inspect and select returned text; if there is none, the app says so.
-3. User can add items manually or choose **1 Scan** / **Menu → New scan** to try another image. Returning from scanning before completion preserves the existing workspace; a completed scan replaces items/charges, clears assignments, and resets the people list to a new estimate when items are found.
-4. A session warning signals repeated cloud degradation or an immediate configuration problem. It stays visible across scan/review/manual/reset navigation until cloud OCR succeeds or the page refreshes; local OCR remains available. See [session health](../architecture.md#session-health-and-alerts) for the incident threshold and counting rules.
+3. User can add items manually or choose **1 Scan** / **Menu → New scan** to try another image. Returning from scanning before completion preserves the existing workspace, or returns to count confirmation when a count is still pending. A completed scan replaces items/charges and clears assignments; when items are found it asks for fresh count confirmation before replacing the people list. No-item scans bypass count confirmation.
+4. A session warning signals repeated cloud degradation or an immediate configuration problem. It stays visible across scan/count-confirmation/review/manual/reset navigation until cloud OCR succeeds or the page refreshes; local OCR remains available. See [session health](../architecture.md#session-health-and-alerts) for the incident threshold and counting rules.
 
 ## 9. Start Another Bill (Reset)
 
 **Goal:** Clear the current bill and start fresh.
 
-1. In the workspace, user opens **Menu → Start new bill**.
+1. In the workspace or count confirmation screen, user opens **Menu → Start new bill**.
 2. When a bill exists, a confirmation warns that the current split will be lost. Cancelling keeps it intact.
-3. Confirming clears receipt data, items, assignments, charges, and scan status; resets the people list to two default diners; and returns to the start screen.
+3. Confirming clears receipt data, items, assignments, charges, scan status, and any pending count; resets the people list to two default diners; and returns to the start screen.
 4. The app requests a browser leave/reload warning when the bill has content and assignments. This does not save the bill; refresh still loses in-memory state.

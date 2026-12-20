@@ -87,6 +87,7 @@ The parser also extracts:
 page.tsx (server)
 └── ScanSplitApp (client, composition root)
     ├── Scan
+    ├── DinerCountConfirmationSection (before assignment when items were parsed)
     ├── ReceiptSummarySection
     ├── PeopleSection
     ├── AssignItemsSection
@@ -112,7 +113,13 @@ page.tsx (server)
 | `perPersonSummary`, totals, `originalReceiptRows` | `useBillSummary` | Receipts, share text |
 | `copyToast` | `useShare` | Receipts |
 | Consecutive cloud fallbacks, incident flag, OCR warning | `useOcrHealth` | All app stages |
-| `scanView`, `scanError`, `receiptViewMode` | `ScanSplitApp` (local) | Scan, Receipts |
+| `stage`, pending estimate, confirmation key/guard, `scanError`, `receiptViewMode` | `ScanSplitApp` (local) | Scan, DinerCountConfirmation, Receipts |
+
+## Diner Count Confirmation
+
+When parsing produces items, `ScanSplitApp` retains the receipt data and enters `confirm-count` without applying the estimate to `usePeople`. Assignment, settlement, and sharing render only after confirmation. `DinerCountConfirmationSection` accepts the estimate or validates a custom input through `src/lib/diner-count.ts`. `usePeople.setPeopleCount` validates again before allocation, returns whether the count was applied, and creates exactly the requested list. A synchronous ref guard prevents duplicate confirmation from replacing it twice.
+
+The custom-count bounds are owned by `MIN_CUSTOM_DINER_COUNT` and `MAX_CUSTOM_DINER_COUNT` in [`src/lib/constants.ts`](../src/lib/constants.ts); inputs and allocation use those same bounds. The estimator keeps its existing independent suggestion bounds. Manual entry and no-item scans bypass confirmation. Reset clears pending state; cancelling a replacement scan returns to confirmation if one was pending. Session OCR health remains visible and retains its existing lifecycle. See the [user journey](product/user-journeys.md#1-first-time-user-try-a-sample-receipt) for the controls and input limits.
 
 ## Key Design Decisions
 

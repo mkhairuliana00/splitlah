@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-20 with the agreed R-005 confirmation flow and R-015 Malaysian food imagery design spike. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
+> Updated 2026-12-20 after completing R-005 diner-count confirmation. R-015 Malaysian food imagery remains queued. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
 
 ## Context
 
@@ -35,20 +35,6 @@
 - **Plan:** None.
 - **Notes:** The current app keeps state in browser memory with no persistence. A shared multi-person session will require a persistence/session design and likely architecture changes.
 - **Decision needed:** Confirm which QR code/destination to use, how diners enter the portal, and whether redirection happens after each diner claims or after the group completes the split.
-
-### R-005 — Confirm diner count before creating people
-- **Status:** in_progress
-- **Priority:** unset (awaiting product triage)
-- **Objective:** Let users accept the estimated diner count or enter their own count before creating the people list after a successful scan.
-- **Acceptance:**
-  - After a scan produces items, show “We estimate N people. Is that correct?” before applying a people count.
-  - “Yes, continue” creates exactly the estimated number of people.
-  - “Change count” reveals a labelled number input and a “Create people” button; submitting a valid count creates exactly that many people.
-  - Invalid input receives an actionable message and does not create people or silently change the submitted count.
-  - Assignment and sharing wait until confirmation; afterward users can still add, remove, and rename people. No items are assigned automatically.
-  - Manual entry and scans with no parsed items retain their existing recovery paths; a new bill or replacement scan cannot reuse a stale pending confirmation.
-- **Plan:** [Implementation plan](../plans/r-005-diner-count-confirmation-2026-12-20.md).
-- **Notes:** Flow agreed on 2026-12-20. Controller preparation is underway; one user-enlisted coding AI will implement the flow, followed by controller review and integration. Worker assignment is pending the AI's Orca identity. Keep the existing estimate heuristic; grouping improvements are outside this change.
 
 ### R-006 — Add AI-assisted receipt table interpretation
 - **Status:** todo
