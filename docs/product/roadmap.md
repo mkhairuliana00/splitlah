@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-21 after completing R-016 emoji sharing verification. R-015 Malaysian food imagery remains queued. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
+> Updated 2026-12-21 after merging and pushing the completed diner-count and emoji-sharing work to main. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
 
 ## Context
 
@@ -9,6 +9,17 @@
 - The Google Vision billing issue that returned 403 `BILLING_DISABLED` was fixed on 2026-09-30; see the development changelog.
 
 ## Active items
+
+### R-017 — Fix standalone OCR test type checking
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Resolve the existing Node resolver-hook typing mismatch in the OCR route tests so the standalone TypeScript check succeeds.
+- **Acceptance:**
+  - The standalone TypeScript check reports no missing `registerHooks` export or implicit-any hook parameters in `src/lib/ocr-route.test.ts`.
+  - Route tests continue to exercise the existing server contract; runtime OCR behavior remains unchanged.
+  - Complete the applicable verification in [QA Pipeline](../qa-pipeline.md#gate-2--done).
+- **Plan:** None; choose the smallest compatible test setup after inspecting the installed Node typings.
+- **Notes:** Confirmed during R-016 controller review. Production build, lint, and automated tests passed; the separate standalone type check still reports four errors confined to the existing OCR route test. The new share-test errors were removed during review. See [verification evidence](../../reports/r-016-integration-2026-12-21.md#final-command-evidence). No dependency upgrade is authorized by this card.
 
 ### R-003 — Decide public-launch OCR architecture
 - **Status:** todo
