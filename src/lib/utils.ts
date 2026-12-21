@@ -2,7 +2,7 @@
  * Shared utility functions.
  */
 
-import { NICE_EMOJIS, CURRENCY } from "@/lib/constants";
+import { NICE_EMOJIS, CURRENCY } from "./constants.ts";
 import type { DisplayItem } from "@/lib/types";
 
 const moneyFormatter = new Intl.NumberFormat("en-MY", {

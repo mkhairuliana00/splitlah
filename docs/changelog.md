@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-21 — Match shared person emojis to the app (R-016)
+- **What:** Itemized and consolidated messages now use each person's assigned emoji; original receipt messages reuse the displayed assignment status. Simplified the share regression tests to import their dependencies directly.
+- **Why:** Keep person labels consistent across the app, preview, clipboard, and WhatsApp, including after a rename.
+- **Links:** [Sharing journey](product/user-journeys.md#7-review-and-share-the-split), [controller review and verification](../reports/r-016-integration-2026-12-21.md).
+
 ## 2026-12-20 — Confirm diner count before creating people (R-005)
 - **What:** Added estimate confirmation and a custom-count form before assignment; exact validated counts create people once, with inline errors and a bounded allocation safeguard.
 - **Why:** Let diners correct the estimate before populating the people list. The user selected a 20-person count-creation limit, replacing the initial controller-selected cap; the estimate heuristic and later person editing remain unchanged.

@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-21: R-005 is complete with the user-selected custom-count limit; R-016 emoji sharing is under controller review and browser verification. R-015 Malaysian food imagery remains queued. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
+> Updated 2026-12-21 after completing R-016 emoji sharing verification. R-015 Malaysian food imagery remains queued. This backlog contains unfinished work; completed deliveries are recorded in the [development changelog](../changelog.md). Priorities remain unset until product review.
 
 ## Context
 
@@ -9,18 +9,6 @@
 - The Google Vision billing issue that returned 403 `BILLING_DISABLED` was fixed on 2026-09-30; see the development changelog.
 
 ## Active items
-
-### R-016 — Match shared person emojis to the app
-- **Status:** in_progress
-- **Priority:** unset (user-reported bug)
-- **Objective:** Keep each person's assigned emoji consistent between the app and shared bill text.
-- **Acceptance:**
-  - Itemized and consolidated messages use each person's current assigned emoji, rather than a fixed icon or omitting it.
-  - Original receipt assignment text retains the app's person emojis for individual and shared assignments.
-  - Preview, clipboard text, and decoded WhatsApp message match for the same selected view; sharing never generates a new emoji.
-  - Names, amounts, item assignment, and receipt view selection remain correct.
-- **Plan:** [Fix and verification plan](../plans/r-016-share-person-emojis-2026-12-20.md).
-- **Notes:** The saved fix reuses assigned person emojis in itemized/consolidated text and the app's assignment status in original text. Controller review confirmed the shared formatter serves preview, clipboard, and WhatsApp. The coding AI is completing browser comparisons; controller requested removal of an unnecessary status fallback and invalid test fixture before acceptance. R-005's count correction is already verified separately.
 
 ### R-003 — Decide public-launch OCR architecture
 - **Status:** todo

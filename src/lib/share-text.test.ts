@@ -1,24 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { registerHooks } from "node:module";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-
-const projectRoot = path.resolve(import.meta.dirname, "..", "..");
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@/")) {
-      const base = path.join(projectRoot, "src", specifier.slice(2));
-      const target = existsSync(`${base}.ts`) ? `${base}.ts` : path.join(base, "index.ts");
-      return nextResolve(pathToFileURL(target).href, context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
-
-const { generateShareText } = await import("./share-text.ts");
+import { generateShareText } from "./share-text.ts";
 
 const baseSummary = {
   restaurantName: "Warung Kopi",

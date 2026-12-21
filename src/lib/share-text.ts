@@ -8,7 +8,7 @@ import type {
   PerPersonEntry,
   ReceiptViewMode,
 } from "@/lib/types";
-import { formatCurrency, toPriceNumber } from "@/lib/utils";
+import { formatCurrency, toPriceNumber } from "./utils.ts";
 import type { ReceiptSummary } from "@/lib/receipt-parser";
 
 /** Inputs needed to build the share text. */
