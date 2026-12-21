@@ -22,6 +22,11 @@ export type ShareTextInput = {
   originalTotal: number;
 };
 
+/** Formats a person label using their existing assigned emoji without regenerating it. */
+function formatPersonLabel(person: PerPersonEntry["person"]): string {
+  return person.emoji ? `${person.emoji} ${person.name}` : person.name;
+}
+
 /**
  * Builds the share text. Switches format based on the receipt view mode:
  * - "receipts": itemized per-person breakdown
@@ -56,7 +61,7 @@ export function generateShareText(input: ShareTextInput): string {
     // Itemized per-person format.
     for (const entry of perPersonSummary) {
       if (entry.items.length === 0) continue;
-      lines.push(`👤 ${entry.person.name}`);
+      lines.push(formatPersonLabel(entry.person));
       for (const item of entry.items) {
         lines.push(`${item.name} ${formatCurrency(toPriceNumber(item.price))}`);
       }
@@ -70,7 +75,7 @@ export function generateShareText(input: ShareTextInput): string {
   } else if (receiptViewMode === "consolidated") {
     // Consolidated compact format.
     for (const entry of perPersonSummary) {
-      lines.push(`${entry.person.name}: ${formatCurrency(entry.total)}`);
+      lines.push(`${formatPersonLabel(entry.person)}: ${formatCurrency(entry.total)}`);
     }
     const grandTotal = perPersonSummary.reduce((sum, entry) => sum + entry.total, 0);
     lines.push("─────────────");
@@ -79,7 +84,7 @@ export function generateShareText(input: ShareTextInput): string {
     // Original receipt verification format.
     for (const row of originalReceiptRows) {
       lines.push(`${row.name} ${formatCurrency(row.originalPrice)}`);
-      lines.push(row.statusText);
+      lines.push(row.status);
       lines.push("");
     }
     lines.push(`Subtotal: ${formatCurrency(originalSubtotal)}`);

@@ -61,7 +61,7 @@ export type OriginalReceiptRow = {
   id: string;
   name: string;
   originalPrice: number;
-  status: import("react").ReactNode;
+  status: string;
   statusText: string;
   isUnassigned: boolean;
 };
