@@ -4,7 +4,7 @@ This log records completed development work. Versioned release history remains i
 
 ## 2026-12-20 — Confirm diner count before creating people (R-005)
 - **What:** Added estimate confirmation and a custom-count form before assignment; exact validated counts create people once, with inline errors and a bounded allocation safeguard.
-- **Why:** Let diners correct the estimate before populating the people list. The controller selected a 200-person count-creation limit to prevent excessive browser allocation; the estimate heuristic and later person editing remain unchanged.
+- **Why:** Let diners correct the estimate before populating the people list. The user selected a 20-person count-creation limit, replacing the initial controller-selected cap; the estimate heuristic and later person editing remain unchanged.
 - **Links:** [Count confirmation journey](product/user-journeys.md#1-first-time-user-try-a-sample-receipt), [state and validation contract](architecture.md#diner-count-confirmation), [review and verification evidence](../reports/r-005-integration-2026-12-20.md).
 
 ## 2026-12-14 — Harden OCR retries and fallback (R-001)

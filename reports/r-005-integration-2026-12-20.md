@@ -26,7 +26,11 @@ Initial browser verification used Orca at 1280×800 and 390×844 with real cloud
 
 ## Review decisions and limits
 
-Custom count creation accepts whole numbers from 1 through 200, with shared bounds in `src/lib/constants.ts` and validation before people-array allocation. Values are rejected rather than rounded or clamped. The estimator retains its existing bounds and logic. Later manual Add Person remains available; the creation limit is not a total roster cap.
+Custom count creation now accepts whole numbers from 1 through 20, with shared bounds in `src/lib/constants.ts` and validation before people-array allocation. The user replaced the initial controller-selected maximum of 200 with 20 after the initial integration checks above. Values are rejected rather than rounded or clamped. The estimator retains its existing bounds and logic. Later manual Add Person remains available; the creation limit is not a total roster cap.
+
+### User-requested cap correction
+
+The replacement coding AI verified the committed cap change: exact 20 is accepted and 21 and 200 are rejected. It reported 81 passing tests, lint with zero errors and the same three pre-existing warnings, and a successful production build. That test total includes the saved share formatter tests present in the workspace; it is not evidence that R-016 browser verification is complete. A focused Orca browser check used a proxy with mocked OCR: submitting 21 showed the inline 1-to-20 range error, then submitting 20 created exactly 20 people. The proxy observed one OCR request for the scan and no extra request for confirmation. The earlier 200-person results above are historical checks of the initial implementation, not the current accepted limit.
 
 No physical phone or screen-reader check was performed. The worker observed existing clipping/internal horizontal scrolling of person labels in the mobile settlement strip; this was not a page-width overflow or a new R-005 defect. No changes to that strip were included.
 
