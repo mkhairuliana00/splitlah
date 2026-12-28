@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-21 after merging and pushing the completed diner-count and emoji-sharing work to main. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
+> This backlog tracks unfinished work. Completed deliveries are recorded in the [development changelog](../changelog.md).
 
 ## Context
 
@@ -9,6 +9,15 @@
 - The Google Vision billing issue that returned 403 `BILLING_DISABLED` was fixed on 2026-09-30; see the development changelog.
 
 ## Active items
+
+### R-018 ? Design spike: Simplify the Assign Items layout
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Explore a flatter layout for step 2, Assign, where the Assign Items section and individual item cards create several layers of borders and padding.
+- **Acceptance:**
+  - Sketch and compare at least two layout options, including a flat list with row dividers, at mobile and desktop widths.
+  - Cover Items View and People View. Check that long item names, prices, assignment status, and edit actions stay easy to find and use.
+  - Record the recommended layout and its tradeoffs before scheduling implementation.
 
 ### R-017 — Fix standalone OCR test type checking
 - **Status:** todo
