@@ -17,6 +17,7 @@ Service Tax @6%
 19.80
 1.98
 1.2
+0.02
 Rounding Adj
 Total (TAX Included)
 Change
@@ -29,7 +30,7 @@ assert.deepEqual(items.map(({ name, price }) => [name, price]), [
   ["SAGO GULA MELAKA", 9.9],
   ["SAGO GULA MELAKA", 9.9],
 ]);
-assert.deepEqual(extraCharges.map(({ rate, amount }) => [rate, amount]), [[10, 1.98], [6, 1.2]]);
+assert.deepEqual(extraCharges.map(({ rate, amount }) => [rate, amount]), [[10, 1.98], [6, 1.2], [0, 0.02]]);
 assert.equal(summary.totalAmountPaid, 23);
 assert.equal(estimateDinerCount(items, text), 8);
 assert.equal(estimateDinerCount(items, "Pax: 1"), 1);

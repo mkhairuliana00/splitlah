@@ -107,6 +107,24 @@ export function parseReceiptData(rawText: string, words: OCRWord[]): ParsedRecei
   const extraCharges = extractExtraCharges(textLines);
   const summary = parseSummary(rawText, lines, items, extraCharges);
 
+  const chargeTotal = extraCharges.reduce((sum, charge) => sum + charge.amount, 0);
+  const rounding = Math.round((summary.totalAmountPaid - sumItems(items) - chargeTotal) * 100) / 100;
+  const roundingIndex = textLines.findIndex((line) => /^rounding\b/i.test(line));
+  // OCR can place the adjustment amount before or after its label.
+  if (roundingIndex >= 0 && rounding !== 0 && Math.abs(rounding) < 1) {
+    const printedAdjustment = textLines
+      .slice(Math.max(0, roundingIndex - 1), roundingIndex + 2)
+      .some((line) => {
+        const amount = line.match(/(?:^|\s|RM)([+-]?0[.,]\d{1,2})\s*$/i)?.[1];
+        if (!amount) return false;
+        const value = Number(amount.replace(",", "."));
+        return value === rounding || (!/^[+-]/.test(amount) && value === Math.abs(rounding));
+      });
+    if (printedAdjustment) {
+      extraCharges.push({ id: crypto.randomUUID(), label: "Rounding Adjustment", rate: 0, amount: rounding });
+    }
+  }
+
   return { items, summary, extraCharges };
 }
 

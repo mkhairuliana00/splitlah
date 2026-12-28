@@ -85,7 +85,7 @@ export default function ScanSplitApp() {
     const { items, extraCharges, itemError, itemCount } =
       receiptHooks.handleScanComplete(scanResult);
     assignHooks.resetAssignments();
-    extraHooks.setCharges(extraCharges);
+    extraHooks.setCharges(extraCharges, items.reduce((sum, item) => sum + toPriceNumber(item.price), 0));
     if (itemError) {
       setScanError(itemError);
     }
@@ -617,6 +617,8 @@ export default function ScanSplitApp() {
         onCopyText={() => shareHooks.handleCopyText(buildShareInput())}
         copyToast={shareHooks.copyToast}
         buildShareInput={buildShareInput}
+        receiptViewMode={receiptViewMode}
+        onSetReceiptViewMode={setReceiptViewMode}
       />
     </main>
   );

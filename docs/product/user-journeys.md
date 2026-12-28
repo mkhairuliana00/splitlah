@@ -66,7 +66,7 @@ The flow is **start → scan → confirm count → assign/review → share** whe
 
 1. User taps **Review & share** or **3 Share**. The share surface opens as a bottom sheet on mobile and a centered dialog on desktop. Closing it returns to the editable workspace.
 2. User reviews per-person totals, expands a person's row to see item names, and checks the overall total against the receipt when available.
-3. **Preview message** reveals the exact message used by **Copy text** and **WhatsApp**. **Copy text** copies the generated message, while **WhatsApp** opens a pre-filled message for the user to send. Merchant/date are included when available.
+3. Choose **Receipt format** in the share sheet. The selection applies to the message preview, clipboard, and WhatsApp. **Preview message** reveals the exact message used by **Copy text** and **WhatsApp**. **Copy text** copies the generated message, while **WhatsApp** opens a pre-filled message for the user to send. Merchant/date are included when available.
 4. The actual copied/WhatsApp format follows the selected detailed receipt view: itemized per person by default, consolidated totals, or original receipt with assignment status. These views are under **Detailed receipts** on mobile and in the right column on desktop; desktop also offers direct WhatsApp/Copy actions.
 5. Shared person labels use the same assigned emojis and current names as the app. Original receipt text retains those emojis for individual and shared assignments. Sharing does not assign new emojis; renaming a person keeps their emoji and updates the message.
 

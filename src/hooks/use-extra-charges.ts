@@ -5,20 +5,23 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ExtraCharge } from "@/lib/receipt-parser";
 
 export function useExtraCharges(itemsSubtotal: number) {
   /** Taxes, service charges, and other global extra charges. */
   const [extraCharges, setExtraCharges] = useState<ExtraCharge[]>([]);
+  const scannedSubtotalRef = useRef<number | undefined>(undefined);
 
   /**
    * Recalculates all extra charge amounts whenever the item subtotal changes.
    * Amount = rate% × itemsSubtotal (rounded to 2 decimal places).
    */
   useEffect(() => {
-    // eslint-disable-next-line
+    // Keep printed amounts when the scanned items first replace the current bill.
+    if (scannedSubtotalRef.current === itemsSubtotal) return;
+    scannedSubtotalRef.current = undefined;
     setExtraCharges((current) =>
       current.map((charge) => {
         // rate === 0 means a fixed amount (e.g. Adjustment); leave it alone.
@@ -109,7 +112,8 @@ export function useExtraCharges(itemsSubtotal: number) {
   }
 
   /** Replaces all extra charges (called when a new scan completes). */
-  function setCharges(charges: ExtraCharge[]) {
+  function setCharges(charges: ExtraCharge[], scannedSubtotal?: number) {
+    scannedSubtotalRef.current = scannedSubtotal;
     setExtraCharges(charges);
   }
 

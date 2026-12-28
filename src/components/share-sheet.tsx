@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 
-import type { PerPersonEntry } from "@/lib/types";
+import type { PerPersonEntry, ReceiptViewMode } from "@/lib/types";
 import type { ReceiptSummary } from "@/lib/receipt-parser";
 import { generateShareText, type ShareTextInput } from "@/lib/share-text";
 import { formatCurrency, totalsMatch } from "@/lib/utils";
@@ -22,6 +22,8 @@ interface ShareSheetProps {
   onCopyText: () => void;
   copyToast: string;
   buildShareInput: () => ShareTextInput;
+  receiptViewMode: ReceiptViewMode;
+  onSetReceiptViewMode: (mode: ReceiptViewMode) => void;
 }
 
 export function ShareSheet({
@@ -35,6 +37,8 @@ export function ShareSheet({
   onCopyText,
   copyToast,
   buildShareInput,
+  receiptViewMode,
+  onSetReceiptViewMode,
 }: ShareSheetProps) {
   const [expandedPersonId, setExpandedPersonId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
@@ -142,6 +146,18 @@ export function ShareSheet({
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
+          <label className="flex flex-col gap-1 text-sm font-medium text-slate-900">
+            Receipt format
+            <select
+              value={receiptViewMode}
+              onChange={(event) => onSetReceiptViewMode(event.target.value as ReceiptViewMode)}
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+            >
+              <option value="receipts">Personalized Receipts</option>
+              <option value="consolidated">Consolidated List</option>
+              <option value="original">Original Receipt</option>
+            </select>
+          </label>
           <button
             type="button"
             onClick={onShareWhatsApp}

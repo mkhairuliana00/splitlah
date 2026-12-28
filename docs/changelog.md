@@ -2,6 +2,10 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-29 ? Match scanned rounding and choose a format when sharing
+- **What:** Preserve printed charge amounts on scan, recognize rounding adjustments that reconcile the receipt, and choose the receipt format directly in Review & Share.
+- **Why:** Match the printed bill and choose a format where the message is shared.
+
 ## 2026-12-29 ? Read repeated receipt rows, service fees, totals, and Pax
 - **What:** Receipt parsing keeps separately printed identical items, recognizes service fee labels, and reads tax-inclusive totals. Count confirmation uses a valid printed Pax count when available.
 - **Why:** Match the receipt before diners start assigning items.
