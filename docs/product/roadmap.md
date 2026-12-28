@@ -21,6 +21,15 @@
 
 ## Active items
 
+### R-020 ? Design spike: Polish personalized receipts in WhatsApp
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Make the personalized WhatsApp message read like a professional itemized statement, with clear per-person sections and amounts that are easy to scan.
+- **Acceptance:**
+  - Compare at least two message layouts using indentation, spacing, and clear labels for line items, subtotal, charges, and total due.
+  - Check how each layout renders in WhatsApp on a narrow phone screen, using long dish names, shared items, and multiple charges. Verify that wrapped lines keep each amount associated with the right label.
+  - Record the recommended layout with a before-and-after message example for implementation.
+
 ### R-017 — Fix standalone OCR test type checking
 - **Status:** todo
 - **Priority:** unset (awaiting product triage)
