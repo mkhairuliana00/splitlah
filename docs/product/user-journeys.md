@@ -20,7 +20,7 @@ The flow is **start → scan → confirm count → assign/review → share** whe
 1. User taps **Scan a receipt**, then **Take photo** on the narrow-screen layout. The file input requests the rear camera; the browser/device controls the capture experience.
 2. Before selecting an image, user can expand **Scan settings** to choose **High Accuracy (Google Vision)** or **Offline (Tesseract)**. Cloud is the default. Temporary cloud failures are retried before local fallback; configuration/authentication errors stop with an actionable warning, letting the user explicitly select local OCR. A failed explicitly selected local scan still tries cloud, so selecting local does not guarantee the receipt stays on-device. See the [OCR policy](../architecture.md#fallback-strategy).
 3. Selecting the photo starts OCR automatically. The screen shows a receipt preview, progress, and **Cancel**; **Back** also returns to the preceding stage. These navigation controls do not abort an OCR request already running.
-4. A successful scan with items opens count confirmation as in journey 1. Accepting the estimate or submitting a custom count opens review with items, charges, receipt details, and the confirmed people list. User corrects the result and follows journeys 5–7.
+4. A successful scan with items opens count confirmation as in journey 1. A valid printed Pax count takes precedence over the item-based estimate. Accepting the suggested count or submitting a custom count opens review with items, charges, receipt details, and the confirmed people list. User corrects the result and follows journeys 5–7.
 
 ## 3. Saved Receipt Image (Choose from Files)
 

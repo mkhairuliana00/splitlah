@@ -227,7 +227,6 @@ function parseTableItems(lines: OCRLine[], headerLineIndex: number, headers: Hea
   const items: ReceiptItem[] = [];
   const priceX = headers.priceX ?? 0;
   const qtyX = headers.qtyX;
-  const seen = new Set<string>();
 
   for (let i = headerLineIndex + 1; i < lines.length; i += 1) {
     const line = lines[i];
@@ -257,10 +256,6 @@ function parseTableItems(lines: OCRLine[], headerLineIndex: number, headers: Hea
     const name = nameWords.map((w) => w.text).join(" ").replace(/\s+/g, " ").trim();
     if (!name || shouldIgnoreLine(normalize(name))) continue;
     if (/^\d+([.,]\d+)?$/.test(name)) continue;
-
-    const dedupeKey = `${normalize(name)}|${price.toFixed(2)}|${quantity}`;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
 
     items.push({
       id: crypto.randomUUID(),
@@ -366,15 +361,18 @@ function extractNamedAmount(lines: string[], keys: string[], preferStrictTotal =
   if (preferStrictTotal && keys.includes("total")) {
     for (let i = lines.length - 1; i >= 0; i -= 1) {
       const normalized = normalize(lines[i]);
-      const compact = normalized.replace(/[^a-z]/g, "");
-      if (!(compact === "total" || normalized.startsWith("total:") || normalized === "total")) continue;
-      const nearby = readNearbyAmounts(lines, i);
-      if (nearby.length > 0) return nearby[0];
+      if (!/^total\b/.test(normalized)) continue;
+      const candidates = lines.slice(i, i + 5);
+      for (const candidate of candidates) {
+        const amount = candidate.match(/(?:^|\s|:|RM)(\d+[.,]\d{2})\s*$/i);
+        if (amount) return parseMoney(amount[1]);
+      }
     }
   }
 
   for (let i = lines.length - 1; i >= 0; i -= 1) {
     const normalized = normalize(lines[i]);
+    if (preferStrictTotal && !/^(?:grand total|total amount|amount due|total)\b/.test(normalized)) continue;
     if (!keys.some((key) => normalized.includes(key))) continue;
     const nearby = readNearbyAmounts(lines, i);
     if (nearby.length > 0) return nearby[0];
@@ -523,6 +521,7 @@ function isEndOfItemsLine(normalizedLine: string): boolean {
     "amount due",
     "payment",
     "service charge",
+    "service fee",
     "sst",
     "tax",
   ].some((token) => {
@@ -555,7 +554,7 @@ function parseItemsFromRawText(rawText: string): ReceiptItem[] {
   if (startIdx < 0) return [];
 
   const draftItems: DraftItem[] = [];
-  const seen = new Set<string>();
+  const inlineCounts = new Map<string, number>();
   const sectionLines: string[] = [];
 
   for (let i = startIdx + 1; i < lines.length; i += 1) {
@@ -570,8 +569,7 @@ function parseItemsFromRawText(rawText: string): ReceiptItem[] {
     if (!item) continue;
 
     const dedupeKey = `${normalize(item.name)}|${item.quantity}|${(item.price ?? 0).toFixed(2)}`;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
+    inlineCounts.set(dedupeKey, (inlineCounts.get(dedupeKey) ?? 0) + 1);
 
     draftItems.push(item);
   }
@@ -593,8 +591,11 @@ function parseItemsFromRawText(rawText: string): ReceiptItem[] {
   const stackedItems = parseStackedItems(sectionLines.slice(sectionStart));
   for (const item of stackedItems) {
     const dedupeKey = `${normalize(item.name)}|${item.quantity}|${(item.price ?? 0).toFixed(2)}`;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
+    const inlineCount = inlineCounts.get(dedupeKey) ?? 0;
+    if (inlineCount > 0) {
+      inlineCounts.set(dedupeKey, inlineCount - 1);
+      continue;
+    }
     draftItems.push(item);
   }
 
@@ -864,7 +865,7 @@ function hydrateMissingPricesFromTotals(items: DraftItem[], lines: string[]): vo
   if (unresolved.length !== 1) return;
 
   const subtotal = coerceAmount(extractNamedAmount(lines, ["subtotal", "sub total"]));
-  const service = coerceAmount(extractNamedAmount(lines, ["service charge", "service", "sv charge"]));
+  const service = coerceAmount(extractNamedAmount(lines, ["service charge", "service fee", "service", "sv charge"]));
   const sst = coerceAmount(extractNamedAmount(lines, ["sst", "service tax"]));
   const total = coerceAmount(extractNamedAmount(lines, ["grand total", "total amount", "total"]));
   const round = coerceAmount(extractNamedAmount(lines, ["round total", "round"]));
@@ -909,6 +910,7 @@ function extractExtraCharges(lines: string[]): ExtraCharge[] {
 
     const isChargeLabel =
       (normalized.includes("service charge") ||
+        normalized.includes("service fee") ||
         normalized.includes("sst") ||
         normalized.includes("service tax") ||
         normalized === "tax" ||
@@ -922,15 +924,21 @@ function extractExtraCharges(lines: string[]): ExtraCharge[] {
         // Malaysian receipts often label this simply as "Tax" and imply SST 6%.
         rate = 6;
       }
-      pending.push({
+      const inlineAmount = line.match(/\s+(?:RM\s*)?(\d+[.,]\d{1,2})$/i);
+      const charge = {
         id: crypto.randomUUID(),
-        label: line.replace(/[:\s]+$/g, "").trim(),
+        label: line.slice(0, inlineAmount?.index ?? line.length).replace(/[:\s]+$/g, "").trim(),
         rate,
-      });
+      };
+      if (inlineAmount) {
+        charges.push({ ...charge, amount: parseMoney(inlineAmount[1]) });
+      } else {
+        pending.push(charge);
+      }
       continue;
     }
 
-    const lineAmounts = [...line.matchAll(/(\d+[.,]\d{2})/g)]
+    const lineAmounts = [...line.matchAll(/(\d+[.,]\d{1,2})(?![\d%])/g)]
       .map((m) => parseMoney(m[1]))
       .filter((amount) => amount >= 0 && amount < 100000);
     if (lineAmounts.length === 0) continue;

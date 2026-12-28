@@ -95,7 +95,7 @@ export default function ScanSplitApp() {
     setMenuOpen(false);
     confirmationAppliedRef.current = false;
     if (items.length > 0) {
-      const guess = estimateDinerCount(items);
+      const guess = estimateDinerCount(items, scanResult.text);
       setPendingEstimate(guess);
       setConfirmationKey((key) => key + 1);
       setStage("confirm-count");

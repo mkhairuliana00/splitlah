@@ -1,3 +1,5 @@
+import { validateDinerCountInput } from "./diner-count.ts";
+
 const DRINK_KEYWORDS =
   /\b(tea|coffee|kopi|teh|latte|americano|cappuccino|mocha|espresso|juice|water|soda|coke|sprite|beer|wine|drink|milo|matcha|chocolate|lemonade|iced|ice)\b/i;
 
@@ -9,7 +11,13 @@ const MAX_DINERS = 12;
  * Uses the larger of the drink count and the food-based estimate.
  * Clamped to [2, 12].
  */
-export function estimateDinerCount(items: Array<{ name: string; quantity?: number }>): number {
+export function estimateDinerCount(items: Array<{ name: string; quantity?: number }>, rawText = ""): number {
+  const pax = rawText.match(/^\s*pax[ \t]*#?\s*:?\s*(\d+)(?=[ \t]*(?:$|dine[ -]?in\b|table\b))/im);
+  if (pax) {
+    const count = validateDinerCountInput(pax[1]);
+    if (count.ok) return count.value;
+  }
+
   if (items.length === 0) return MIN_DINERS;
 
   let drinkCount = 0;
