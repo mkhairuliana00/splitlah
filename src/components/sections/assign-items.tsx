@@ -218,6 +218,10 @@ export function AssignItemsSection({
           {people.map((person) => {
             const isEditing = Boolean(peopleEditMode[person.id]);
             const draftItems = peopleDraftItems[person.id] ?? new Set<string>();
+            const availableItems = items.filter((item) => {
+              const assignees = assignments[item.id] ?? [];
+              return assignees.length === 0 || assignees.includes(person.id);
+            });
             return (
               <div
                 key={person.id}
@@ -255,7 +259,10 @@ export function AssignItemsSection({
                   )}
                 </div>
                 <div className="mt-2 space-y-1">
-                  {items.map((item) => {
+                  {availableItems.length === 0 ? (
+                    <p className="text-sm text-slate-500">No items available for this person.</p>
+                  ) : null}
+                  {availableItems.map((item) => {
                     const checked = isEditing
                       ? draftItems.has(item.id)
                       : (assignments[item.id] ?? []).includes(person.id);

@@ -146,8 +146,8 @@ export function useAssignments() {
 
       for (const itemId of draft) {
         const existing = next[itemId] ?? [];
-        if (!existing.includes(personId)) {
-          next[itemId] = [...existing, personId];
+        if (existing.length === 0) {
+          next[itemId] = [personId];
         }
       }
 

@@ -2,6 +2,10 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-29 ? Hide claimed items in People View
+- **What:** After saving a claim, People View shows the item only for its assignees. Removing the last assignment makes the item available to everyone again.
+- **Why:** Keep claimed items out of other diners' pick lists.
+
 ## 2026-12-29 ? Improve diner estimates and bill editing
 - **What:** Diner estimates account for food and drink quantities. The count editor prefills and selects the estimate, item names wrap in both assignment views, and zero charge rates are selected on focus.
 - **Why:** Make group estimates less sensitive to a small drink count and make bill details easier to read and edit.

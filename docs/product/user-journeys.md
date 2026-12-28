@@ -46,7 +46,7 @@ The flow is **start → scan → confirm count → assign/review → share** whe
 
 1. In **Items View**, user taps a person's chip on an item to assign it; tapping again removes that person. Selecting multiple people splits that item's price equally. **All** assigns the item to everyone.
 2. Unassigned items have amber emphasis, and a counter shows how many remain. **Split unassigned equally** assigns only the remaining items to everyone, preserving existing assignments. Completing assignment briefly shows **All items assigned**.
-3. User opens an item's **Edit** controls to change its name/price or delete it. Alternatively, **People View** lets the user **Edit** a person's item checkboxes, then **Save** or **Cancel** those draft selections.
+3. User opens an item's **Edit** controls to change its name/price or delete it. Alternatively, **People View** lets the user **Edit** a person's item checkboxes, then **Save** or **Cancel** those draft selections. Each person sees unassigned items and their own saved items. Use **Items View** to assign a shared item to multiple people.
 4. Per-person totals update live in the mobile bottom strip or desktop **Who owes what** panel. Extra charges are distributed in proportion to each person's assigned item subtotal.
 5. User checks the assignment count before sharing. Sharing remains available with unassigned items; those items are omitted from per-person totals, so the group must finish assignment to allocate the full bill.
 
