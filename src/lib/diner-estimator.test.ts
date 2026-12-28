@@ -7,7 +7,7 @@ describe("estimateDinerCount", () => {
     assert.equal(estimateDinerCount([]), 2);
   });
 
-  it("uses drink count when at least 2 drinks are present", () => {
+  it("uses drink count when it exceeds the food estimate", () => {
     const items = [
       { id: "1", quantity: 2, name: "Iced Latte", price: 24 },
       { id: "2", quantity: 1, name: "Teh Tarik", price: 6 },
@@ -17,13 +17,18 @@ describe("estimateDinerCount", () => {
     assert.equal(estimateDinerCount(items), 3);
   });
 
-  it("falls back to total item quantity when fewer than 2 drinks are present", () => {
+  it("estimates diners from food when there are no drinks", () => {
     const items = [
       { id: "1", quantity: 2, name: "Nasi Lemak", price: 30 },
       { id: "2", quantity: 2, name: "Chicken Chop", price: 44 },
       { id: "3", quantity: 2, name: "Aglio Olio", price: 38 },
     ];
     assert.equal(estimateDinerCount(items), 4);
+  });
+
+  it("does not let two drinks override thirteen food items", () => {
+    const items = [{ name: "Chicken Rice", quantity: 13 }, { name: "Iced Tea", quantity: 2 }];
+    assert.equal(estimateDinerCount(items), 8);
   });
 
   it("clamps the estimate between 2 and 12", () => {

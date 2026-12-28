@@ -14,7 +14,7 @@ import {
 import { BTN_PRIMARY, CARD_CLASS, INPUT_CLASS } from "@/lib/constants";
 
 interface DinerCountConfirmationSectionProps {
-  /** Suggested count from the receipt estimator (unchanged heuristic). */
+  /** Suggested count from the receipt estimator. */
   estimatedCount: number;
   /** Number of parsed receipt items waiting to be assigned. */
   itemCount: number;
@@ -28,7 +28,7 @@ export function DinerCountConfirmationSection({
   onConfirmCount,
 }: DinerCountConfirmationSectionProps) {
   const [isChanging, setIsChanging] = useState(false);
-  const [customInput, setCustomInput] = useState("");
+  const [customInput, setCustomInput] = useState(String(estimatedCount));
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const headingId = useId();
@@ -39,6 +39,7 @@ export function DinerCountConfirmationSection({
   useEffect(() => {
     if (isChanging) {
       inputRef.current?.focus();
+      inputRef.current?.select();
     }
   }, [isChanging]);
 
@@ -126,7 +127,6 @@ export function DinerCountConfirmationSection({
                 setCustomInput(event.target.value);
                 if (error) setError("");
               }}
-              placeholder={String(estimatedCount)}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${errorId} ${hintId}` : hintId}
               className={INPUT_CLASS}

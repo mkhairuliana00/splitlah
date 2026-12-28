@@ -135,6 +135,9 @@ export function ExtraChargesSection({
                           type="number"
                           step="0.01"
                           value={charge.rate}
+                      onFocus={(event) => {
+                        if (charge.rate === 0) event.currentTarget.select();
+                      }}
                           onChange={(event) =>
                             onUpdateExtraCharge(charge.id, "rate", event.target.value)
                           }
@@ -195,6 +198,9 @@ export function ExtraChargesSection({
                       type="number"
                       step="0.01"
                       value={charge.rate}
+                      onFocus={(event) => {
+                        if (charge.rate === 0) event.currentTarget.select();
+                      }}
                       onChange={(event) =>
                         onUpdateExtraCharge(charge.id, "rate", event.target.value)
                       }

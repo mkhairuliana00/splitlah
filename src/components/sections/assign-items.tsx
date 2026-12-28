@@ -271,7 +271,7 @@ export function AssignItemsSection({
                           onChange={() => onToggleDraftItem(person.id, item.id)}
                           className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600"
                         />
-                        <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                        <span className="min-w-0 flex-1 wrap-anywhere">{item.name}</span>
                         <span className="shrink-0 tabular-nums text-slate-500">
                           {formatCurrency(toPriceNumber(item.price))}
                         </span>

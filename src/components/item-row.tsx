@@ -102,7 +102,7 @@ export function ItemRow({
             <button
               type="button"
               onClick={onStartEdit}
-              className="text-left font-medium text-slate-900 hover:underline"
+              className="wrap-anywhere text-left font-medium text-slate-900 hover:underline"
             >
               {item.name}
             </button>
@@ -189,7 +189,7 @@ export function ItemRow({
               onClick={onStartEdit}
               className="flex w-full min-w-0 items-baseline justify-between gap-3 text-left"
             >
-              <span className="min-w-0 truncate font-medium text-slate-900">{item.name}</span>
+              <span className="min-w-0 wrap-anywhere font-medium text-slate-900">{item.name}</span>
               <span className="shrink-0 tabular-nums text-slate-900">
                 {formatCurrency(toPriceNumber(item.price))}
               </span>

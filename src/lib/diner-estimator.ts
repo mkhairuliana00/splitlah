@@ -6,8 +6,8 @@ const MAX_DINERS = 12;
 
 /**
  * Estimates how many people are at the table from parsed receipt items.
- * Uses drink count as the primary signal when at least 2 drinks are present,
- * otherwise falls back to total item quantity. Clamped to [2, 12].
+ * Uses the larger of the drink count and the food-based estimate.
+ * Clamped to [2, 12].
  */
 export function estimateDinerCount(items: Array<{ name: string; quantity?: number }>): number {
   if (items.length === 0) return MIN_DINERS;
@@ -23,8 +23,8 @@ export function estimateDinerCount(items: Array<{ name: string; quantity?: numbe
     }
   }
 
-  const rawEstimate =
-    drinkCount >= MIN_DINERS ? drinkCount : Math.round(totalQty / 1.5);
+  const foodEstimate = Math.floor((totalQty - drinkCount) / 1.5);
+  const rawEstimate = Math.max(drinkCount, foodEstimate);
 
   return Math.max(MIN_DINERS, Math.min(MAX_DINERS, rawEstimate));
 }

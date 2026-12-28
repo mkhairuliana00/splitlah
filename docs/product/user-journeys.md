@@ -10,7 +10,7 @@ The flow is **start → scan → confirm count → assign/review → share** whe
 
 1. User lands on a focused start screen with **Scan a receipt**, **Try a sample receipt**, and **Or enter items manually**.
 2. **Try a sample receipt** opens the scan screen, loads the built-in sample image, and starts OCR automatically. This is a real scan, so extraction time and results depend on the OCR engine.
-3. When items are found, **We estimate N people. Is that correct?** appears before the people list is created. **Yes, continue** accepts the estimate. **Change count** reveals **Number of people** and **Create people**; the user can submit a whole number from 1 to 20. Invalid input shows an inline error without rounding or clamping. These creation bounds are defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
+3. When items are found, **We estimate N people. Is that correct?** appears before the people list is created. **Yes, continue** accepts the estimate. **Change count** reveals **Number of people**, prefilled with the estimate, and **Create people**; the user can submit a whole number from 1 to 20. Invalid input shows an inline error without rounding or clamping. These creation bounds are defined in [`src/lib/constants.ts`](../../src/lib/constants.ts).
 4. Confirmation creates exactly that many people and opens the review workspace with items and charges. Assignment and sharing are unavailable until confirmation; no items are assigned automatically. User can still add, remove, and rename people, then follow the shared journeys below. The confirmation limit applies to count-based creation; subsequent Add Person remains available.
 
 ## 2. Mobile Diner at a Restaurant (Take Photo)

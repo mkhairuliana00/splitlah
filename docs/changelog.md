@@ -2,6 +2,10 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-29 ? Improve diner estimates and bill editing
+- **What:** Diner estimates account for food and drink quantities. The count editor prefills and selects the estimate, item names wrap in both assignment views, and zero charge rates are selected on focus.
+- **Why:** Make group estimates less sensitive to a small drink count and make bill details easier to read and edit.
+
 ## 2026-12-21 — Match shared person emojis to the app (R-016)
 - **What:** Itemized and consolidated messages now use each person's assigned emoji; original receipt messages reuse the displayed assignment status. Simplified the share regression tests to import their dependencies directly.
 - **Why:** Keep person labels consistent across the app, preview, clipboard, and WhatsApp, including after a rename.
