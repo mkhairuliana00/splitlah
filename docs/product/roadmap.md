@@ -8,6 +8,17 @@
 - The app is currently personal, with a possible future public launch.
 - The Google Vision billing issue that returned 403 `BILLING_DISABLED` was fixed on 2026-09-30; see the development changelog.
 
+## Milestones
+
+### R-019 ? Publish Scan & Split on Google Play
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Ship a public Android release of Scan & Split through Google Play.
+- **Acceptance:**
+  - Implement and verify the [public-launch OCR design](#r-003--decide-public-launch-ocr-architecture) before publishing.
+  - Test scanning representative receipts, correcting OCR results, splitting bills, and sharing on Android.
+  - Complete the store listing and privacy disclosures, submit the release, and verify users can install it from Google Play.
+
 ## Active items
 
 ### R-017 — Fix standalone OCR test type checking
@@ -24,15 +35,15 @@
 ### R-003 — Decide public-launch OCR architecture
 - **Status:** todo
 - **Priority:** unset (not recorded in the previous backlog)
-- **Objective:** Choose an OCR architecture that protects the personal Google Vision key, user receipt images, and service cost before public traffic is enabled.
+- **Objective:** Choose a production OCR setup that protects receipt images and controls service cost before the Google Play launch.
 - **Acceptance:**
-  - Select either a backend proxy (server-held key, client authentication, per-user rate limits/quotas, and caching) or self-hosted PaddleOCR.
-  - No personal Google Vision key is shipped to a public client.
+  - Compare on-device OCR, self-hosted OCR, and a production backend proxy for receipt accuracy, latency, privacy, and operating cost.
+  - Keep all OCR credentials out of the Android package and client code. If production uses Google Vision, use a dedicated production credential held only on the server, with restricted access and usage limits. Keep the personal key out of the production setup.
   - Before launch, document image privacy/disclosure, the abuse model, and a cost ceiling.
   - If using self-hosted PaddleOCR, keep Google Vision available only through the backend as an optional quality fallback, if that remains the chosen design.
 - **Plan:** None.
 - **Notes:** The previous backlog recommended self-hosted PaddleOCR as the default for public traffic, with Google Vision available through the backend for difficult cases; this remains a proposal, not an approved architecture.
-- **Decision needed:** Select backend proxy or self-hosted PaddleOCR before public launch.
+- **Decision needed:** Select the production OCR approach before public launch.
 
 ### R-004 — Self-service tab claims with QR handoff
 - **Status:** todo
