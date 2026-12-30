@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-21 after merging and pushing the completed diner-count and emoji-sharing work to main. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
+> Updated 2026-12-30 after completing R-020 and recording the mobile workspace layout recommendation. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
 
 ## Context
 
@@ -20,6 +20,18 @@
   - Complete the store listing and privacy disclosures, submit the release, and verify users can install it from Google Play.
 
 ## Active items
+
+### R-021 — Reduce nested card framing on mobile
+- **Status:** todo
+- **Priority:** unset (awaiting product triage)
+- **Objective:** Make the mobile bill workspace feel less cramped by removing duplicate section/card framing while preserving clear grouping and the existing assignment workflow.
+- **Acceptance:**
+  - Flatten top-level section shells on mobile; retain row-level surfaces where they help identify interactive items or controls.
+  - Keep the current desktop layout and all mobile content, actions, and assignment behavior intact.
+  - At 360px, 390px, and 430px viewport widths, verify there is no horizontal overflow, controls remain comfortable to tap, and the sticky settlement bar does not obscure the final content.
+  - Check the workspace with several diners and items, expanded charges, and detailed receipts open.
+- **Plan:** [Mobile workspace layout research](../../reports/r-021-mobile-workspace-layout-research-2026-12-30.md)
+- **Notes:** Research recommends a flat mobile canvas with section headings/dividers, preserving item-level cards and the existing order/sticky settlement bar. No UI implementation has started.
 
 ### R-017 — Fix standalone OCR test type checking
 - **Status:** todo

@@ -114,6 +114,7 @@ This log records completed development work. Versioned release history remains i
 
 ## Minor updates
 
+- 2026-12-30 — Researched mobile workspace layout options, recommended flattening nested section cards, and added R-021 for implementation.
 - 2026-12-21 — Refreshed the roadmap after merging the completed diner-count and emoji-sharing work to main; retained queued product work and recorded the confirmed standalone OCR-test typing issue as R-017.
 - 2026-12-20 — Prepared R-005 controller ownership, review gates, and a coding AI brief; retired temporary coordination documents after verified integration.
 - 2026-12-20 — Recorded the agreed R-005 diner-count confirmation flow and implementation plan; queued R-015 with a brief for a Malaysian food imagery design spike on the main page. Runtime behavior is unchanged.
