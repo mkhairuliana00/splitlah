@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>R-018 Assign Items layout comparison</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #0f172a;
+        background: #f1f5f9;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 24px; }
+      main { max-width: 1280px; margin: 0 auto; }
+      h1 { margin: 0; font-size: 1.65rem; }
+      h2 { margin: 32px 0 12px; font-size: 1.25rem; }
+      p { color: #475569; line-height: 1.5; }
+      .intro { margin: 8px 0 20px; }
+      .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .option { min-width: 0; }
+      .option > h3 { margin: 0 0 8px; font-size: 1rem; }
+      .option > h3 span { color: #64748b; font-size: .8rem; font-weight: 400; }
+      .mock {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: white;
+        box-shadow: 0 1px 2px #0f172a0d;
+      }
+      .mock h4 { margin: 0; font-size: 1rem; }
+      .mock-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .subtle { color: #64748b; font-size: .78rem; }
+      .tabs { display: flex; gap: 4px; margin: 12px 0; padding: 4px; border-radius: 7px; background: #f1f5f9; }
+      .tab { flex: 1; padding: 7px 4px; border-radius: 5px; text-align: center; color: #64748b; font-size: .78rem; }
+      .tab.active { background: white; color: #0f172a; box-shadow: 0 1px 3px #0f172a1a; font-weight: 700; }
+      .notice { margin-bottom: 10px; padding: 8px 10px; border: 1px solid #fde68a; border-radius: 7px; background: #fffbeb; color: #78350f; font-size: .78rem; }
+      .item { min-width: 0; padding: 10px; }
+      .item-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .item-name { min-width: 0; overflow-wrap: anywhere; font-size: .86rem; font-weight: 600; }
+      .price { flex-shrink: 0; font-size: .82rem; font-variant-numeric: tabular-nums; }
+      .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+      .chip { display: inline-flex; min-height: 30px; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 999px; color: #334155; font-size: .7rem; }
+      .chip.on { border-color: #0f766e; background: #0f766e; color: white; }
+      .chip.all { border-radius: 5px; }
+      .edit { padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 5px; background: white; color: #334155; font-size: .7rem; }
+      .item-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+      .people { display: grid; gap: 8px; }
+      .person { min-width: 0; padding: 10px; }
+      .person-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .person-head strong { overflow-wrap: anywhere; font-size: .84rem; }
+      .check-row { display: flex; min-width: 0; align-items: center; gap: 7px; padding: 8px 2px; border-bottom: 1px solid #e2e8f0; font-size: .76rem; }
+      .check-row:last-child { border-bottom: 0; }
+      .check-row input { width: 16px; height: 16px; flex: 0 0 16px; accent-color: #0f766e; }
+      .check-name { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+      .check-price { flex-shrink: 0; color: #475569; font-variant-numeric: tabular-nums; }
+      .assigned-note { color: #0f766e; font-size: .67rem; }
+      .mock.a { border-color: transparent; background: transparent; box-shadow: none; }
+      .mock.a .item { border: 1px solid #e2e8f0; border-radius: 8px; background: white; }
+      .mock.a .person { border-bottom: 1px solid #cbd5e1; }
+      .mock.a .person:last-child { border-bottom: 0; }
+      .mock.b { padding: 12px; border-radius: 9px; }
+      .mock.b .item, .mock.b .person { padding: 8px; border: 1px solid #e2e8f0; border-radius: 7px; background: white; }
+      .mock.b .items, .mock.b .people { gap: 6px; }
+      .mock.c { border-color: transparent; background: transparent; box-shadow: none; }
+      .mock.c .item { border-bottom: 1px solid #cbd5e1; }
+      .mock.c .person { border-bottom: 2px solid #cbd5e1; }
+      .mock.c .person:last-child { border-bottom: 0; }
+      .items { display: grid; gap: 8px; }
+      .table-head { display: none; }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 20px 0 0; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; font-size: .8rem; }
+      .legend strong { color: #0f172a; }
+
+      @media (min-width: 900px) {
+        body { padding: 32px; }
+        .mock { min-height: 330px; }
+        .mock.items-view .items { display: grid; width: 100%; }
+        .mock.items-view .item,
+        .mock.items-view .table-head {
+          display: grid;
+          grid-template-columns: minmax(0, 1.4fr) minmax(68px, .6fr) minmax(0, 1.8fr) 52px;
+          align-items: center;
+        }
+        .mock.items-view .item { padding: 10px 0; }
+        .mock.items-view .item-title { display: contents; }
+        .mock.items-view .table-head { color: #475569; font-size: .7rem; font-weight: 700; }
+        .mock.items-view .table-head span { padding: 8px 4px; border-bottom: 1px solid #cbd5e1; }
+        .mock.items-view .item-name { grid-column: 1; }
+        .mock.items-view .price { grid-column: 2; white-space: nowrap; }
+        .mock.items-view .chips { grid-column: 3; margin: 0; }
+        .mock.items-view .item-actions { grid-column: 4; margin: 0; }
+        .mock.a.items-view .item, .mock.b.items-view .item, .mock.c.items-view .item {
+          border: 0;
+          border-bottom: 1px solid #e2e8f0;
+          border-radius: 0;
+          background: transparent;
+        }
+        .mock.b.items-view .item { padding: 10px 4px; }
+        .mock.c.items-view .table-head { display: none; }
+        .mock.people-view .people { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+        .mock.b.people-view .people { gap: 8px; }
+      }
+
+      @media (max-width: 899px) {
+        body { padding: 16px; }
+        .options { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+        .mock { max-width: 540px; }
+        h2 { margin-top: 26px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>R-018 — Assign Items layout comparison</h1>
+      <p class="intro">Responsive static mockups for comparing three framing treatments in both assignment views. Resize the browser to compare the mobile and desktop arrangements. These are visual prototypes; controls are illustrative and do not change app state.</p>
+
+      <h2>Items View</h2>
+      <div class="options">
+        <section class="option">
+          <h3>A. Flatten section shell <span>retain item boundaries</span></h3>
+          <div class="mock a items-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab active">Items View</span><span class="tab">People View</span></div>
+            <div class="notice">1 of 3 items unassigned · Split equally</div>
+            <div class="items">
+              <div class="table-head"><span>Item</span><span>Price</span><span>Who</span><span>Actions</span></div>
+              <div class="item"><div class="item-title"><span class="item-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="price">RM 18.50</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Iced Milo</span><span class="price">RM 6.00</span></div><div class="chips"><span class="chip">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Char Kway Teow (Extra Large)</span><span class="price">RM 16.00</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip on">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+            </div>
+          </div>
+        </section>
+        <section class="option">
+          <h3>B. Tighter nested cards <span>current structure</span></h3>
+          <div class="mock b items-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab active">Items View</span><span class="tab">People View</span></div>
+            <div class="notice">1 of 3 items unassigned · Split equally</div>
+            <div class="items">
+              <div class="table-head"><span>Item</span><span>Price</span><span>Who</span><span>Actions</span></div>
+              <div class="item"><div class="item-title"><span class="item-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="price">RM 18.50</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Iced Milo</span><span class="price">RM 6.00</span></div><div class="chips"><span class="chip">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Char Kway Teow (Extra Large)</span><span class="price">RM 16.00</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip on">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+            </div>
+          </div>
+        </section>
+        <section class="option">
+          <h3>C. Fully flat rows <span>maximum density</span></h3>
+          <div class="mock c items-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab active">Items View</span><span class="tab">People View</span></div>
+            <div class="notice">1 of 3 items unassigned · Split equally</div>
+            <div class="items">
+              <div class="table-head"><span>Item</span><span>Price</span><span>Who</span><span>Actions</span></div>
+              <div class="item"><div class="item-title"><span class="item-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="price">RM 18.50</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Iced Milo</span><span class="price">RM 6.00</span></div><div class="chips"><span class="chip">🦊 Alice</span><span class="chip">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+              <div class="item"><div class="item-title"><span class="item-name">Char Kway Teow (Extra Large)</span><span class="price">RM 16.00</span></div><div class="chips"><span class="chip on">🦊 Alice</span><span class="chip on">🐼 Bob</span><span class="chip all">All</span></div><div class="item-actions"><button class="edit">Edit</button></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <h2>People View</h2>
+      <div class="options">
+        <section class="option">
+          <h3>A. Person headings + flat rows <span>retain group separation</span></h3>
+          <div class="mock a people-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab">Items View</span><span class="tab active">People View</span></div>
+            <div class="people">
+              <div class="person"><div class="person-head"><strong>🦊 Alice</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox" checked><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+              <div class="person"><div class="person-head"><strong>🐼 Bob</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox"><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox" checked><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+            </div>
+          </div>
+        </section>
+        <section class="option">
+          <h3>B. Tighter person cards <span>current structure</span></h3>
+          <div class="mock b people-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab">Items View</span><span class="tab active">People View</span></div>
+            <div class="people">
+              <div class="person"><div class="person-head"><strong>🦊 Alice</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox" checked><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+              <div class="person"><div class="person-head"><strong>🐼 Bob</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox"><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox" checked><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+            </div>
+          </div>
+        </section>
+        <section class="option">
+          <h3>C. Fully flat groups <span>maximum density</span></h3>
+          <div class="mock c people-view">
+            <div class="mock-head"><h4>Assign Items</h4><span class="subtle">1 unassigned</span></div>
+            <div class="tabs"><span class="tab">Items View</span><span class="tab active">People View</span></div>
+            <div class="people">
+              <div class="person"><div class="person-head"><strong>🦊 Alice</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox" checked><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+              <div class="person"><div class="person-head"><strong>🐼 Bob</strong><button class="edit">Edit</button></div><label class="check-row"><input type="checkbox"><span class="check-name">Nasi Lemak with Fried Chicken, Sambal, and Extra Anchovies</span><span class="check-price">RM 18.50</span></label><label class="check-row"><input type="checkbox"><span class="check-name">Iced Milo</span><span class="check-price">RM 6.00</span></label><label class="check-row"><input type="checkbox" checked><span class="check-name">Char Kway Teow (Extra Large)</span><span class="check-price">RM 16.00</span></label></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="legend">
+        <span><strong>A</strong> removes the outer Assign Items card, preserving item tap targets and people grouping.</span>
+        <span><strong>B</strong> keeps current nested surfaces with less padding.</span>
+        <span><strong>C</strong> removes nearly all row and group surfaces in favor of separators.</span>
+      </div>
+    </main>
+  </body>
+</html>

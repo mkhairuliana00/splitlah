@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-30 — Complete Assign Items layout design spike (R-018)
+- **What:** Compared three responsive layout directions for Items View and People View and recommended flattening the section shell while retaining item boundaries and desktop table headings.
+- **Why:** Reduce stacked card framing without sacrificing assignment grouping, touch targets, or scanability.
+- **Links:** [Layout comparison prototype](../reports/r-018-layout-comparison.html), [research and tradeoffs](../reports/r-018-assign-layout-design-spike-2026-12-30.md)
+
 ## 2026-12-30 — Polish WhatsApp receipts and assignment labels (R-020)
 - **What:** Added a clear itemized receipt layout with bold person totals, formatted consolidated and original receipts consistently, and made assignee names visible beside their emojis.
 - **Why:** Make split messages easier to scan and reduce guesswork when assigning items to people.

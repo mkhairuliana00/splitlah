@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-30 after completing R-020 and recording R-003 research and the restored R-018 design spike. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
+> Updated 2026-12-30 after completing R-018 and R-020 and recording R-003 research. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
 
 ## Context
 
@@ -20,17 +20,6 @@
   - Complete the store listing and privacy disclosures, submit the release, and verify users can install it from Google Play.
 
 ## Active items
-
-### R-018 — Design spike: Simplify the Assign Items layout
-- **Status:** todo
-- **Priority:** unset (awaiting product triage)
-- **Objective:** Explore a flatter Assign Items layout that reduces the nested section/item card framing while keeping assignment information and actions clear.
-- **Acceptance:**
-  - Sketch and compare at least two layout options, including a flat list with row dividers, at mobile and desktop widths.
-  - Cover both Items View and People View; check that long item names, prices, assignment status, and edit actions stay easy to find and use.
-  - Recommend a layout and document its tradeoffs before scheduling implementation.
-- **Plan:** [Assign Items layout design research](../../reports/r-018-assign-layout-design-spike-2026-12-30.md)
-- **Notes:** Code review confirms nested framing around Assign Items and nested person/item surfaces in People View. Initial research favors testing a flatter section shell while comparing row treatments; visual comparisons across both views and desktop remain to be completed. No UI implementation has started.
 
 ### R-017 — Fix standalone OCR test type checking
 - **Status:** todo

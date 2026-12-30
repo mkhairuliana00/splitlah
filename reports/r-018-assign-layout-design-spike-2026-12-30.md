@@ -8,9 +8,9 @@ How can the Assign Items section reduce nested card framing while keeping both a
 
 ## Research method and limits
 
-Reviewed the current workspace composition and the mobile/desktop section components, then compared three layout directions against the existing user flow. The prior [UI/UX design spike](../docs/product/claudeSpike.md) independently identified the narrow content column and nested bordered cards. The original R-018 roadmap entry was recorded in commit `e967880` on a separate feature branch; this entry restores and expands it on the current roadmap.
+Reviewed the current workspace composition and the mobile/desktop section components, then built a responsive [layout comparison prototype](r-018-layout-comparison.html) for the three framing directions in Items View and People View. The prototype was rendered at 390 × 844 and 1440 × 1100 to compare mobile stacking, desktop grouping, row dividers, long labels, prices, assignment states, and edit actions. The prior [UI/UX design spike](../docs/product/claudeSpike.md) independently identified the narrow content column and nested bordered cards. The original R-018 roadmap entry was recorded in commit `e967880` on a separate feature branch; this entry restores and expands it on the current roadmap.
 
-This is initial source-based research, not a completed visual spike or user testing. No new mobile/desktop mockups, browser screenshots, external benchmark study, or physical-device checks were performed. Those comparisons remain part of the roadmap acceptance criteria.
+The prototype is static: controls illustrate hierarchy and density but do not change app state. This comparison is not usability testing, an external benchmark study, or physical-device testing.
 
 ## Current layout evidence
 
@@ -26,9 +26,9 @@ The main inefficiency is therefore duplicated container treatment, not the item 
 
 ## Directions considered
 
-### A. Flat section shell with row dividers — recommended for comparison
+### A. Flatten the section shell; retain touchable item rows — recommended
 
-Remove decorative card treatment from the Assign Items section shell on mobile. Keep its heading, deliberate spacing, and thin dividers for hierarchy. In Items View, preserve the current item-level tap targets while comparing them against flat rows with dividers. In People View, compare person section headings plus flat item checkbox rows against the current per-person cards. Compare desktop variants as well, retaining the table option for Items View and avoiding unnecessary changes to surrounding workspace sections.
+Remove decorative card treatment from the Assign Items section shell on mobile. Keep its heading, deliberate spacing, and thin dividers for hierarchy. In Items View, retain the current item-level tap targets. In People View, use person headings plus flat item checkbox rows with separators instead of per-person cards. At desktop widths, preserve the Items table and compare it with the tighter-shell and headerless flat-row variants.
 
 ```text
 Assign Items       3 unassigned
@@ -56,9 +56,9 @@ Keep current section and row card boundaries but reduce padding, border contrast
 
 **Tradeoff:** The duplicate framing remains, and tighter padding can make forms and assignment chips feel crowded rather than genuinely freeing space.
 
-### C. Flat list rows without item cards
+### C. Flat list rows without item cards or table headings
 
-Remove individual item cards as well as the outer section shell, using separators to distinguish rows in Items View and People View.
+Remove individual item cards as well as the outer section shell, using separators to distinguish rows in Items View and People View. On desktop, omit the Items table headings as well.
 
 **Benefits:** Highest information density.
 
@@ -66,10 +66,10 @@ Remove individual item cards as well as the outer section shell, using separator
 
 ## Recommendation
 
-Use Direction A as the starting candidate, but compare A, B, and C in both Items View and People View at mobile and desktop widths before deciding. Preserve all assignment behavior and keep unrelated workspace sections, the desktop settlement panel, and the mobile sticky settlement bar out of scope.
+Use Direction A. In the mobile comparison it removes one enclosing surface without shrinking the item tap targets; person headings and row dividers retain grouping without the per-person card borders. B still reads as nested cards even with reduced padding. C is denser, but long names and assignment controls sit in a more crowded, less clearly grouped list. At desktop widths, retaining the Items table headings gives useful column orientation; removing the section shell is less disruptive than also dropping those headings.
 
-The current evidence supports testing the framing variants, but is not enough to call the visual spike complete. The research should include visual mockups or browser render comparisons that make card boundaries, row dividers, touch target size, long labels, and edit actions directly comparable.
+Preserve assignment behavior and keep unrelated workspace sections, the desktop settlement panel, and the mobile sticky settlement bar out of scope. The static comparison supports a design recommendation, not implementation approval; any production UI change should be a separate follow-up.
 
 ## Implementation checks
 
-The acceptance criteria are in [R-018](../docs/product/roadmap.md#r-018--design-spike-simplify-the-assign-items-layout). Complete visual comparisons for Items View and People View on mobile and desktop, then recommend a direction and record its tradeoffs. Implementation is a separate follow-up.
+R-018 is complete. The [responsive comparison prototype](r-018-layout-comparison.html) records the three alternatives in both views; this report records the selected direction and its tradeoffs. No production UI or assignment behavior changed.
