@@ -24,15 +24,16 @@
 ### R-003 — Decide public-launch OCR architecture
 - **Status:** todo
 - **Priority:** unset (not recorded in the previous backlog)
-- **Objective:** Choose an OCR architecture that protects the personal Google Vision key, user receipt images, and service cost before public traffic is enabled.
+- **Objective:** Approve and implement an OCR architecture that protects provider credentials, user receipt images, and service cost before public traffic is enabled.
 - **Acceptance:**
-  - Select either a backend proxy (server-held key, client authentication, per-user rate limits/quotas, and caching) or self-hosted PaddleOCR.
-  - No personal Google Vision key is shipped to a public client.
-  - Before launch, document image privacy/disclosure, the abuse model, and a cost ceiling.
-  - If using self-hosted PaddleOCR, keep Google Vision available only through the backend as an optional quality fallback, if that remains the chosen design.
-- **Plan:** None.
-- **Notes:** The previous backlog recommended self-hosted PaddleOCR as the default for public traffic, with Google Vision available through the backend for difficult cases; this remains a proposal, not an approved architecture.
-- **Decision needed:** Select backend proxy or self-hosted PaddleOCR before public launch.
+  - Approve the provider, production billing owner, and spend ceiling using the [OCR provider research](../plans/r-003-ocr-provider-research-2026-12-30.md).
+  - Keep provider credentials server-side and use production-owned, appropriately restricted credentials; do not expose a personal key in the public client.
+  - Before launch, enforce and test request validation, abuse/rate controls, usage monitoring, and a way to pause cloud OCR at the agreed ceiling.
+  - Document image privacy/disclosure, the abuse model, and whether local OCR can fall back to cloud.
+  - Benchmark alternatives on representative Malaysian receipts before replacing Google Vision or adding a structured receipt-extraction provider.
+- **Plan:** [Provider research and recommendation](../plans/r-003-ocr-provider-research-2026-12-30.md).
+- **Notes:** Research recommends retaining Google Vision behind the existing server route for the first public version, but moving it to an app-owned production project and adding abuse/spend controls. Tesseract.js is already available locally, though current fallback behavior can send scans to the cloud. PaddleOCR and Amazon Textract remain benchmark candidates, not selected providers. No architecture decision or implementation is approved yet.
+- **Decision needed:** Confirm the production billing owner, acceptable spend ceiling, and cloud/local fallback policy before public launch.
 
 ### R-004 — Self-service tab claims with QR handoff
 - **Status:** todo
