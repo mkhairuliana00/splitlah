@@ -14,10 +14,7 @@ import type {
   ItemAssignments,
   Person,
 } from "@/lib/types";
-import {
-  CARD_CLASS,
-  BTN_ACCENT,
-} from "@/lib/constants";
+import { BTN_ACCENT } from "@/lib/constants";
 import { formatCurrency, toPriceNumber } from "@/lib/utils";
 
 interface AssignItemsSectionProps {
@@ -82,7 +79,7 @@ export function AssignItemsSection({
   }, [unassignedCount, items.length]);
 
   return (
-    <section className={CARD_CLASS}>
+    <section className="min-w-0 space-y-3">
       <h2 className="text-lg font-semibold text-slate-900">Assign Items</h2>
 
       {viewMode === "items" && items.length > 0 ? (
@@ -214,7 +211,7 @@ export function AssignItemsSection({
       )}
 
       {viewMode === "people" && (
-        <div className="space-y-3">
+        <div className="grid gap-y-4 md:grid-cols-2 md:gap-x-6">
           {people.map((person) => {
             const isEditing = Boolean(peopleEditMode[person.id]);
             const draftItems = peopleDraftItems[person.id] ?? new Set<string>();
@@ -225,7 +222,7 @@ export function AssignItemsSection({
             return (
               <div
                 key={person.id}
-                className="min-w-0 rounded-lg border border-slate-200 bg-white p-4"
+                className="min-w-0 border-b border-slate-200 pb-4 last:border-b-0"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="min-w-0 truncate font-semibold text-slate-900">

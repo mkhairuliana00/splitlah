@@ -72,4 +72,4 @@ Preserve assignment behavior and keep unrelated workspace sections, the desktop 
 
 ## Implementation checks
 
-R-018 is complete. The [responsive comparison prototype](r-018-layout-comparison.html) records the three alternatives in both views; this report records the selected direction and its tradeoffs. No production UI or assignment behavior changed.
+R-018 is complete. The [responsive comparison prototype](r-018-layout-comparison.html) records the three alternatives in both views; this report records the selected direction and its tradeoffs. Direction A was selected and applied: the section shell and People View person cards are flattened, while Items View mobile item boundaries and desktop table headings remain. Assignment behavior is unchanged.

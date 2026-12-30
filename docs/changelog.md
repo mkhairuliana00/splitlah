@@ -7,6 +7,11 @@ This log records completed development work. Versioned release history remains i
 - **Why:** Reduce stacked card framing without sacrificing assignment grouping, touch targets, or scanability.
 - **Links:** [Layout comparison prototype](../reports/r-018-layout-comparison.html), [research and tradeoffs](../reports/r-018-assign-layout-design-spike-2026-12-30.md)
 
+## 2026-12-30 — Apply Direction A to Assign Items (R-018)
+- **What:** Removed the Assign Items section shell and People View person cards while preserving mobile item cards and desktop table headings.
+- **Why:** Reduce card-on-card framing while keeping item boundaries and clear person grouping.
+- **Links:** [Assign Items section](../src/components/sections/assign-items.tsx), [layout comparison](../reports/r-018-layout-comparison.html)
+
 ## 2026-12-30 — Polish WhatsApp receipts and assignment labels (R-020)
 - **What:** Added a clear itemized receipt layout with bold person totals, formatted consolidated and original receipts consistently, and made assignee names visible beside their emojis.
 - **Why:** Make split messages easier to scan and reduce guesswork when assigning items to people.
