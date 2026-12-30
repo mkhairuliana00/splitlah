@@ -1,8 +1,5 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-#kimi's file
-kimi-instructions.md
-
 # dependencies
 /node_modules
 /.pnp
@@ -33,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -44,9 +42,5 @@ yarn-error.log*
 next-env.d.ts
 
 # internal agent & process docs
-AGENTS.md
-docs/qa-pipeline.md
-docs/product-management-workflowv1.md
-docs/conventions.md
 docs/product/r-009-github-publish-spike.md
 docs/product/r-010-project-structure-audit.md
