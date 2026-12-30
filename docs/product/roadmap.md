@@ -1,6 +1,6 @@
 # Scan & Split Product Roadmap
 
-> Updated 2026-12-30 after completing R-020 and recording the mobile workspace layout recommendation. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
+> Updated 2026-12-30 after completing R-020 and restoring the previously recorded R-018 design spike. Completed deliveries are recorded in the [development changelog](../changelog.md); this backlog contains only unfinished work. R-015 Malaysian food imagery remains queued. Priorities remain unset until product review.
 
 ## Context
 
@@ -21,17 +21,16 @@
 
 ## Active items
 
-### R-021 — Reduce nested card framing on mobile
+### R-018 — Design spike: Simplify the Assign Items layout
 - **Status:** todo
 - **Priority:** unset (awaiting product triage)
-- **Objective:** Make the mobile bill workspace feel less cramped by removing duplicate section/card framing while preserving clear grouping and the existing assignment workflow.
+- **Objective:** Explore a flatter Assign Items layout that reduces the nested section/item card framing while keeping assignment information and actions clear.
 - **Acceptance:**
-  - Flatten top-level section shells on mobile; retain row-level surfaces where they help identify interactive items or controls.
-  - Keep the current desktop layout and all mobile content, actions, and assignment behavior intact.
-  - At 360px, 390px, and 430px viewport widths, verify there is no horizontal overflow, controls remain comfortable to tap, and the sticky settlement bar does not obscure the final content.
-  - Check the workspace with several diners and items, expanded charges, and detailed receipts open.
-- **Plan:** [Mobile workspace layout research](../../reports/r-021-mobile-workspace-layout-research-2026-12-30.md)
-- **Notes:** Research recommends a flat mobile canvas with section headings/dividers, preserving item-level cards and the existing order/sticky settlement bar. No UI implementation has started.
+  - Sketch and compare at least two layout options, including a flat list with row dividers, at mobile and desktop widths.
+  - Cover both Items View and People View; check that long item names, prices, assignment status, and edit actions stay easy to find and use.
+  - Recommend a layout and document its tradeoffs before scheduling implementation.
+- **Plan:** [Assign Items layout design research](../../reports/r-018-assign-layout-design-spike-2026-12-30.md)
+- **Notes:** Code review confirms nested framing around Assign Items and nested person/item surfaces in People View. Initial research favors testing a flatter section shell while comparing row treatments; visual comparisons across both views and desktop remain to be completed. No UI implementation has started.
 
 ### R-017 — Fix standalone OCR test type checking
 - **Status:** todo
