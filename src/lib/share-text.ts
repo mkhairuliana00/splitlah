@@ -27,6 +27,10 @@ function formatPersonLabel(person: PerPersonEntry["person"]): string {
   return person.emoji ? `${person.emoji} ${person.name}` : person.name;
 }
 
+function formatPersonLabelWithTotal(entry: PerPersonEntry): string {
+  return `*${formatPersonLabel(entry.person)} — ${formatCurrency(entry.total)}*`;
+}
+
 /**
  * Builds the share text. Switches format based on the receipt view mode:
  * - "receipts": itemized per-person breakdown
@@ -58,38 +62,43 @@ export function generateShareText(input: ShareTextInput): string {
   }
 
   if (receiptViewMode === "receipts") {
-    // Itemized per-person format.
     for (const entry of perPersonSummary) {
       if (entry.items.length === 0) continue;
-      lines.push(formatPersonLabel(entry.person));
+      lines.push(formatPersonLabelWithTotal(entry));
+      lines.push("");
+      lines.push("Items");
       for (const item of entry.items) {
-        lines.push(`${item.name} ${formatCurrency(toPriceNumber(item.price))}`);
+        lines.push(`• ${item.name} — ${formatCurrency(toPriceNumber(item.price))}`);
       }
+      lines.push("");
       lines.push(`Subtotal: ${formatCurrency(entry.subtotal)}`);
       for (const charge of entry.extraChargeBreakdown) {
         lines.push(`${charge.label}: ${formatCurrency(charge.amount)}`);
       }
-      lines.push(`Total: ${formatCurrency(entry.total)}`);
       lines.push("");
     }
   } else if (receiptViewMode === "consolidated") {
-    // Consolidated compact format.
+    lines.push("*Per-person totals*");
+    lines.push("");
     for (const entry of perPersonSummary) {
-      lines.push(`${formatPersonLabel(entry.person)}: ${formatCurrency(entry.total)}`);
+      const personLabel = formatPersonLabel(entry.person);
+      lines.push(`*${personLabel}:* ${formatCurrency(entry.total)}`);
     }
     const grandTotal = perPersonSummary.reduce((sum, entry) => sum + entry.total, 0);
     lines.push("─────────────");
-    lines.push(`Total: ${formatCurrency(grandTotal)}`);
+    lines.push(`*Total: ${formatCurrency(grandTotal)}*`);
   } else if (receiptViewMode === "original") {
-    // Original receipt verification format.
+    lines.push("*Original receipt*");
+    lines.push("");
     for (const row of originalReceiptRows) {
-      lines.push(`${row.name} ${formatCurrency(row.originalPrice)}`);
+      lines.push(`${row.name} — ${formatCurrency(row.originalPrice)}`);
       lines.push(row.status);
       lines.push("");
     }
     lines.push(`Subtotal: ${formatCurrency(originalSubtotal)}`);
     lines.push(`Extra Charges: ${formatCurrency(extraChargesTotal)}`);
-    lines.push(`Total: ${formatCurrency(originalTotal)}`);
+    lines.push("─────────────");
+    lines.push(`*Total: ${formatCurrency(originalTotal)}*`);
   }
 
   return lines.join("\n").trim();

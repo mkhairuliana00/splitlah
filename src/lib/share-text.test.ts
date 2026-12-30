@@ -79,12 +79,9 @@ describe("generateShareText", () => {
     });
 
     assert.equal(text.includes("👤"), false);
-    assert.match(text, /^🦊 Alice$/m);
-    assert.match(text, /^🐢 Bob$/m);
-    assert.match(text, /Subtotal: RM\s12\.00/);
+    assert.match(text, /^\*🦊 Alice — RM\s13\.20\*\n\nItems\n• Nasi Lemak — RM\s12\.00\n\nSubtotal: RM\s12\.00/m);
+    assert.match(text, /^\*🐢 Bob — RM\s8\.80\*\n\nItems\n• Teh Tarik — RM\s8\.00\n\nSubtotal: RM\s8\.00/m);
     assert.match(text, /Service: RM\s1\.20/);
-    assert.match(text, /Total: RM\s13\.20/);
-    assert.match(text, /Total: RM\s8\.80/);
     assert.equal(text.includes("Charlie"), false);
   });
 
@@ -99,10 +96,10 @@ describe("generateShareText", () => {
       originalTotal: 32,
     });
 
-    assert.match(text, /^🦊 Alice: RM\s13\.20$/m);
-    assert.match(text, /^🐢 Bob: RM\s8\.80$/m);
-    assert.match(text, /^Charlie: RM\s0\.00$/m);
-    assert.match(text, /^Total: RM\s22\.00$/m);
+    assert.match(text, /^\*Per-person totals\*\n\n\*🦊 Alice:\* RM\s13\.20$/m);
+    assert.match(text, /^\*🐢 Bob:\* RM\s8\.80$/m);
+    assert.match(text, /^\*Charlie:\* RM\s0\.00$/m);
+    assert.match(text, /^\*Total: RM\s22\.00\*$/m);
   });
 
   it("reuses emoji-bearing original row status for individual, shared, and unassigned rows", () => {
@@ -116,12 +113,12 @@ describe("generateShareText", () => {
       originalTotal: 32,
     });
 
-    assert.match(text, /^Nasi Lemak RM\s12\.00\n→ 🦊 Alice$/m);
-    assert.match(text, /^Truffle Fries RM\s16\.00\n→ Split between 🦊 Alice & 🐢 Bob$/m);
-    assert.match(text, /^Sambal RM\s2\.00\nUnassigned$/m);
+    assert.match(text, /^\*Original receipt\*\n\nNasi Lemak — RM\s12\.00\n→ 🦊 Alice$/m);
+    assert.match(text, /^Truffle Fries — RM\s16\.00\n→ Split between 🦊 Alice & 🐢 Bob$/m);
+    assert.match(text, /^Sambal — RM\s2\.00\nUnassigned$/m);
     assert.match(text, /^Subtotal: RM\s30\.00$/m);
     assert.match(text, /^Extra Charges: RM\s2\.00$/m);
-    assert.match(text, /^Total: RM\s32\.00$/m);
+    assert.match(text, /^\*Total: RM\s32\.00\*$/m);
   });
 
   it("omits leading space when a person has no emoji in itemized view", () => {
@@ -144,7 +141,38 @@ describe("generateShareText", () => {
       originalTotal: 0,
     });
 
-    assert.match(text, /^Charlie$/m);
-    assert.equal(text.includes(" Charlie"), false);
+    assert.match(text, /^\*Charlie — RM\s3\.00\*$/m);
+    assert.equal(text.includes(" Charlie "), false);
+  });
+
+  it("keeps long item lines, shared-item shares, and multiple charge rows in the itemized view", () => {
+    const text = generateShareText({
+      receiptSummary: baseSummary,
+      receiptViewMode: "receipts",
+      perPersonSummary: [
+        {
+          person: alice,
+          items: [
+            { id: "i1", name: "Grilled chicken, rice, sambal, cucumber and a very long shared house salad", quantity: 1, price: 18.75 },
+            { id: "i2", name: "Shared iced lemon tea", quantity: 1, price: 2 },
+          ],
+          subtotal: 20.75,
+          extraChargeShare: 3.11,
+          extraChargeBreakdown: [
+            { id: "c1", label: "10% Service Charge", amount: 2.08 },
+            { id: "c2", label: "5% SST", amount: 1.03 },
+          ],
+          total: 23.86,
+        },
+      ],
+      originalReceiptRows: [],
+      originalSubtotal: 20.75,
+      extraChargesTotal: 3.11,
+      originalTotal: 23.86,
+    });
+
+    assert.match(text, /• Grilled chicken, rice, sambal, cucumber and a very long shared house salad — RM\s18\.75/);
+    assert.match(text, /• Shared iced lemon tea — RM\s2\.00/);
+    assert.match(text, /Subtotal: RM\s20\.75\n10% Service Charge: RM\s2\.08\n5% SST: RM\s1\.03/);
   });
 });

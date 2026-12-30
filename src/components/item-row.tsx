@@ -48,7 +48,11 @@ export function ItemRow({
   const borderClass = isUnassigned ? "border-l-4 border-amber-500" : "border-l-4 border-transparent";
 
   const chips = (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Assign ${item.name}`}>
+    <div
+      className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center"
+      role="group"
+      aria-label={`Assign ${item.name}`}
+    >
       {people.map((person) => {
         const selected = assigneeIds.includes(person.id);
         return (
@@ -58,13 +62,14 @@ export function ItemRow({
             aria-pressed={selected}
             aria-label={`${selected ? "Unassign" : "Assign"} ${person.name}`}
             onClick={() => onTogglePerson(person.id)}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border text-lg transition ${
+            className={`inline-flex min-h-11 w-full max-w-full items-center justify-center gap-1 rounded-full border px-2 text-sm font-medium transition md:w-auto ${
               selected
                 ? "border-teal-600 bg-teal-600 text-white ring-2 ring-teal-300"
                 : "border-slate-300 bg-white text-slate-800 hover:border-teal-400"
             }`}
           >
-            <span aria-hidden>{person.emoji}</span>
+            <span aria-hidden className="shrink-0 text-base">{person.emoji}</span>
+            <span className="wrap-anywhere text-left">{person.name}</span>
             {selected ? <span className="sr-only"> selected</span> : null}
           </button>
         );

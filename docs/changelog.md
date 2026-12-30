@@ -2,6 +2,11 @@
 
 This log records completed development work. Versioned release history remains in [`VERSION.md`](../VERSION.md); avoid duplicating its release details here.
 
+## 2026-12-30 — Polish WhatsApp receipts and assignment labels (R-020)
+- **What:** Added a clear itemized receipt layout with bold person totals, formatted consolidated and original receipts consistently, and made assignee names visible beside their emojis.
+- **Why:** Make split messages easier to scan and reduce guesswork when assigning items to people.
+- **Links:** [R-020 design and assignment UX notes](../reports/r-020-personalized-whatsapp-design-spike-2026-12-30.md)
+
 ## 2026-12-29 ? Match scanned rounding and choose a format when sharing
 - **What:** Preserve printed charge amounts on scan, recognize rounding adjustments that reconcile the receipt, and choose the receipt format directly in Review & Share.
 - **Why:** Match the printed bill and choose a format where the message is shared.
